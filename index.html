@@ -160,6 +160,11 @@ h1,h2,h3{text-wrap:balance; margin:0}
 .map{margin:.8em 0; padding:.55em .8em; border-radius:10px; background:var(--surface-2); color:var(--muted); font-size:.84em; line-height:1.45}
 .verse{margin:.85em 0; padding:.5em .9em; border-left:3px solid var(--wine); background:var(--wine-soft); color:var(--wine); font-style:italic; font-weight:500; line-height:1.45}
 .lit{margin:.7em 0; padding:.5em .85em; border-left:3px solid var(--navy); background:var(--navy-soft); font-weight:600}
+/* citação bíblica dentro de uma frase: começa no número em sobrescrito */
+.vrs{font-style:italic; font-weight:600; color:var(--wine); background:var(--wine-soft);
+  box-shadow:inset 2px 0 0 var(--wine); border-radius:0 4px 4px 0; padding:.06em .3em .06em .34em;
+  box-decoration-break:clone; -webkit-box-decoration-break:clone}
+.it.mark .vrs{font-weight:700}
 .bloco{font-family:var(--ui); font-size:.56em; font-weight:600; letter-spacing:.14em; color:var(--navy); margin:1.3em 0 .35em; display:flex; align-items:center; gap:8px}
 .bloco::after{content:""; flex:1; height:1px; background:var(--line)}
 .it{display:flex; gap:.45em; margin:.52em 0; align-items:baseline}
@@ -223,7 +228,7 @@ const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;",
 const mmss = ms => { const neg = ms < 0; ms = Math.abs(ms); const t = Math.floor(ms / 1000); const m = Math.floor(t / 60), s = t % 60; return (neg ? "-" : "") + m + ":" + String(s).padStart(2, "0"); };
 const uid = () => "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const LS = "pulpito.v2";
-const APP_VER = "10";
+const APP_VER = "11";
 
 function lsGet() { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) { return {}; } }
 function lsSet(o) { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) { } }
@@ -492,6 +497,14 @@ function corpoHTML(doc) {
     tags.forEach(([k, lbl]) => lb.appendChild(el("span", "tag " + k, lbl)));
     return lb;
   };
+  // o número em sobrescrito abre a citação bíblica; dela até o fim da linha é versículo
+  const SOBRE = /[\u00B9\u00B2\u00B3\u2070\u2074-\u2079]/;
+  const porTexto = (destino, t) => {
+    const i = String(t || "").search(SOBRE);
+    if (i < 0) { destino.appendChild(document.createTextNode(t)); return; }
+    if (i > 0) destino.appendChild(document.createTextNode(t.slice(0, i)));
+    destino.appendChild(el("span", "vrs", t.slice(i)));
+  };
   const corDoBloco = tags => {
     const c = (tags || []).map(x => x[0]);
     return c.includes("sl") ? "sl" : c.includes("ap") ? "ap" : c.includes("il") ? "il" : "";
@@ -517,12 +530,12 @@ function corpoHTML(doc) {
     } else if (b.k === "big" || b.k === "map") {
       n = el("div", b.k === "big" ? "big" : "map");
       const lb = etiquetas(b.tags); if (lb) n.appendChild(lb);
-      n.appendChild(document.createTextNode(b.t));
+      porTexto(n, b.t);
     }
     else if (b.k === "verso" || b.k === "lit") {
       n = el("div", b.k === "verso" ? "verse" : "lit");
       const lb = etiquetas(b.tags); if (lb) n.appendChild(lb);
-      n.appendChild(document.createTextNode(b.t));
+      if (b.k === "verso") n.appendChild(document.createTextNode(b.t)); else porTexto(n, b.t);
     }
     else if (b.k === "bloco") { n = el("div", "bloco", b.t); }
     else {
@@ -531,7 +544,7 @@ function corpoHTML(doc) {
       n.appendChild(el("span", "mk", b.mk || ""));
       const tx = el("span", "tx");
       const lb = etiquetas(b.tags); if (lb) tx.appendChild(lb);
-      tx.appendChild(document.createTextNode(b.t));
+      porTexto(tx, b.t);
       n.appendChild(tx);
     }
     frag.appendChild(n);

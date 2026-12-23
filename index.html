@@ -28,6 +28,7 @@ img{max-width:100%}
   --verde:#1A6049; --verde-soft:#E2F0E9;
   --roxo:#5B3A96; --roxo-soft:#EDE8F8;
   --verm:#C21F1F; --verm-soft:#FBE6E4;
+  --ciano:#0A6478; --ciano-soft:#DCF0F5;
   --ahead:#1C6B4C; --behind:#A8641B; --over:#B0241C;
   --shadow:0 1px 2px rgba(20,25,33,.06), 0 6px 20px rgba(20,25,33,.07);
   --display: Georgia, "Iowan Old Style", "Times New Roman", serif;
@@ -43,6 +44,7 @@ img{max-width:100%}
   --verde:#6FD1AB; --verde-soft:#14281F;
   --roxo:#B49BEE; --roxo-soft:#211B33;
   --verm:#FF8A7A; --verm-soft:#331815;
+  --ciano:#6CC9DE; --ciano-soft:#10272E;
   --ahead:#64D3A6; --behind:#E0A95C; --over:#FF7A6B;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
   color-scheme:dark;
@@ -56,6 +58,7 @@ img{max-width:100%}
   --verde:#6FD1AB; --verde-soft:#14281F;
   --roxo:#B49BEE; --roxo-soft:#211B33;
   --verm:#FF8A7A; --verm-soft:#331815;
+  --ciano:#6CC9DE; --ciano-soft:#10272E;
   --ahead:#64D3A6; --behind:#E0A95C; --over:#FF7A6B;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
   color-scheme:dark;
@@ -165,6 +168,10 @@ h1,h2,h3{text-wrap:balance; margin:0}
   box-shadow:inset 2px 0 0 var(--wine); border-radius:0 4px 4px 0; padding:.06em .3em .06em .34em;
   box-decoration-break:clone; -webkit-box-decoration-break:clone}
 .it.mark .vrs{font-weight:700}
+/* só a referência (Mt 5.3), (v. 14), versículo 8 */
+.rfb{color:var(--wine); font-weight:700}
+.tempo{font-family:var(--ui); font-size:.62em; font-weight:500; letter-spacing:0; color:var(--muted)}
+.head .tempo{display:block; margin-top:.15em}
 .bloco{font-family:var(--ui); font-size:.56em; font-weight:600; letter-spacing:.14em; color:var(--navy); margin:1.3em 0 .35em; display:flex; align-items:center; gap:8px}
 .bloco::after{content:""; flex:1; height:1px; background:var(--line)}
 .it{display:flex; gap:.45em; margin:.52em 0; align-items:baseline}
@@ -182,6 +189,11 @@ h1,h2,h3{text-wrap:balance; margin:0}
 .it.m-pr .mk{color:var(--navy)}
 .it.m-ap{border-color:var(--verde); background:var(--verde-soft)}
 .it.m-il{border-color:var(--ochre); background:var(--ochre-soft)}
+.it.m-re{border-color:var(--roxo); background:var(--roxo-soft)}
+.it.m-re .tx{color:var(--roxo); font-weight:700}
+.it.m-re .mk{color:var(--roxo)}
+.it.m-tr{border-color:var(--ciano); background:var(--ciano-soft)}
+.it.m-tr .mk{color:var(--ciano)}
 .it.m-sl{border-color:var(--verm); background:var(--verm-soft)}
 .it.m-sl .tx{color:var(--verm); font-weight:700}
 .it.m-sl .mk{color:var(--verm)}
@@ -193,6 +205,8 @@ h1,h2,h3{text-wrap:balance; margin:0}
 .tag.ap{background:var(--verde); color:var(--verde-soft)}
 .tag.il{background:var(--ochre); color:var(--ochre-soft)}
 .tag.sl{background:var(--verm); color:var(--verm-soft)}
+.tag.re{background:var(--roxo); color:var(--roxo-soft)}
+.tag.tr{background:var(--ciano); color:var(--ciano-soft)}
 .endpad{height:46vh}
 
 .bottombar{position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--surface); border-top:1px solid var(--line);
@@ -228,7 +242,7 @@ const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;",
 const mmss = ms => { const neg = ms < 0; ms = Math.abs(ms); const t = Math.floor(ms / 1000); const m = Math.floor(t / 60), s = t % 60; return (neg ? "-" : "") + m + ":" + String(s).padStart(2, "0"); };
 const uid = () => "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const LS = "pulpito.v2";
-const APP_VER = "11";
+const APP_VER = "13";
 
 function lsGet() { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) { return {}; } }
 function lsSet(o) { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) { } }
@@ -291,7 +305,7 @@ async function importar(file) {
 /* ========== leitor do esboço ==========
    Entende o formato dos esboços: cabeçalhos em caixa alta, movimentos em
    romanos, [BIG IDEIA], versículos, itens 1./a./i., blocos ▸, literais ▸▸,
-   (APLICAÇÃO), (ILUSTRAÇÃO) e [SLIDE NN].                                   */
+   (APLICAÇÃO), (ILUSTRAÇÃO), [SLIDE NN], [REFRÃO], [TRANSIÇÃO] e [VERSÍCULO]. */
 const ROMANO = /^(X{0,2})(IX|IV|V?I{0,3})$/;
 /* tira as etiquetas do começo do trecho e devolve o texto limpo */
 function puxaTags(t, tags) {
@@ -300,22 +314,31 @@ function puxaTags(t, tags) {
     t = t.replace(/^[[(]\s*SLIDE\s*(\d*)[^\])]*[\])]\s*[:–-]?\s*/i, (m, n) => { tags.push(["sl", n ? "SLIDE " + n : "SLIDE"]); return ""; });
     t = t.replace(/^[[(]\s*APLICA[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i, () => { tags.push(["ap", "APLICAÇÃO"]); return ""; });
     t = t.replace(/^[[(]\s*ILUSTRA[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i, () => { tags.push(["il", "ILUSTRAÇÃO"]); return ""; });
+    t = t.replace(/^[[(]\s*REFR[ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i, () => { tags.push(["re", "REFRÃO"]); return ""; });
+    t = t.replace(/^[[(]\s*TRANSI[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i, () => { tags.push(["tr", "TRANSIÇÃO"]); return ""; });
     if (t === antes) break;
   }
   return t;
 }
 function parse(bruto) {
   const linhas = String(bruto || "").replace(/\r/g, "").split("\n");
-  const blocos = []; let titulo = null, ref = null, nivelAnt = -1;
+  const blocos = []; let titulo = null, ref = null, nivelAnt = -1, espera = [];
 
   for (const cru of linhas) {
     let t = cru.replace(/\t/g, "  ").trim();
     if (!t) continue;
 
     // marcadores que saem do texto
-    const tags = [];
+    // (o ">" do itálico vem antes da etiqueta: "> [SLIDE 03] ⁷ Pedi...")
+    const italico = /^>\s?/.test(t);
+    if (italico) t = t.replace(/^>\s?/, "");
+    const tags = espera; espera = [];
     t = puxaTags(t, tags);
-    if (!t) continue;
+    if (!t) { espera = tags.filter(x => x[0] === "re" || x[0] === "tr"); continue; } // etiqueta sozinha vale para a linha seguinte
+    // "INTRODUÇÃO · 5 min (relógio: até 5')": o tempo sai do título e vira legenda
+    let tempo = "";
+    const mt = t.match(/^(.*?)\s*·\s*(\d{1,3}\s*min\b.*)$/i);
+    if (mt && (/^[IVX]{1,4}\s*[–—-]/.test(mt[1]) || mt[1] === mt[1].toUpperCase())) { t = mt[1].trim(); tempo = mt[2].trim(); }
 
     // título do documento: primeira linha com | ou com travessão + nome
     if (!titulo && /\|/.test(t)) {
@@ -329,12 +352,13 @@ function parse(bruto) {
 
     // literal (fala exata)
     if (/^▸▸/.test(t)) { blocos.push({ k: "lit", t: t.replace(/^▸▸\s*/, ""), tags }); continue; }
-    // versículo marcado na leitura do arquivo
-    if (/^>\s?/.test(t)) { blocos.push({ k: "verso", t: t.replace(/^>\s?/, ""), tags }); continue; }
+    // versículo: linha com a marca [VERSÍCULO] ou em itálico no arquivo
+    if (MARCA_V.test(t)) { blocos.push({ k: "verso", t: t.replace(MARCA_V, ""), tags }); continue; }
+    if (italico && !tags.some(x => x[0] !== "sl") && !/^\[?\s*BIG\s*IDEI?A/i.test(t)) { blocos.push({ k: "verso", t, tags }); continue; }
     // rótulo de bloco
     if (/▸\s*$/.test(t)) { blocos.push({ k: "bloco", t: t.replace(/\s*▸\s*$/, "") }); continue; }
     // big ideia
-    if (/^\[?\s*BIG\s*IDEIA\s*\]?\s*:?/i.test(t)) { blocos.push({ k: "big", t: t.replace(/^\[?\s*BIG\s*IDEIA\s*\]?\s*:?\s*/i, ""), tags }); continue; }
+    if (/^\[?\s*BIG\s*IDEI?A\s*\]?\s*:?/i.test(t)) { blocos.push({ k: "big", t: t.replace(/^\[?\s*BIG\s*IDEI?A\s*\]?\s*:?\s*/i, ""), tags }); continue; }
     // anúncio dos movimentos
     if (/^(caminharemos|veremos|percorreremos)\b/i.test(t) && /\bI\s*[–-]/.test(t)) { blocos.push({ k: "map", t, tags }); continue; }
     // movimento romano
@@ -343,7 +367,7 @@ function parse(bruto) {
       let resto = mov[2].trim(), vv = "";
       const mv = resto.match(/\(([^)]*v{1,2}[^)]*)\)\s*$/i);
       if (mv) { vv = mv[1].trim(); resto = resto.slice(0, mv.index).trim(); }
-      blocos.push({ k: "mov", n: mov[1], t: resto, vv, tags }); nivelAnt = -1; continue;
+      blocos.push({ k: "mov", n: mov[1], t: resto, vv, tempo, tags }); nivelAnt = -1; continue;
     }
     // leitura do texto
     if (/^(LER TEXTO|LEITURA|TEXTO)\s*:/i.test(t)) { blocos.push({ k: "head", t, leve: true, tags }); continue; }
@@ -362,11 +386,116 @@ function parse(bruto) {
     if (/^[¹²³⁰⁴-⁹]/.test(t) || /^\d{1,3}\s+[^\s\d]/.test(t)) { blocos.push({ k: "verso", t, tags }); continue; }
     // cabeçalho em caixa alta
     const letras = t.replace(/[^A-Za-zÀ-ÿ]/g, "");
-    if (letras.length > 1 && t === t.toUpperCase() && t.length <= 70) { blocos.push({ k: "head", t, tags }); nivelAnt = -1; continue; }
+    if (letras.length > 1 && t === t.toUpperCase() && t.length <= 70) { blocos.push({ k: "head", t, tempo, tags }); nivelAnt = -1; continue; }
     // parágrafo solto
     blocos.push({ k: "it", n: 0, mk: "", t, tags });
   }
   return { titulo: titulo || "", ref: ref || "", blocos: renumera(blocos) };
+}
+
+/* ========== versículos dentro da frase ==========
+   Devolve o texto em pedaços: ["", texto], ["vrs", citação], ["rfb", referência].
+   É citação: 1. o que vem depois de [VERSÍCULO]; 2. o que vem depois do número em
+   sobrescrito; 3. as aspas com referência junto; 4. as aspas que repetem palavras
+   dos versículos do próprio esboço. Sem lookbehind: iPad antigo não entende.     */
+const MARCA_V = /^[[(]\s*VERS[ÍI]CULOS?\s*[\])]\s*[:–-]?\s*/;
+const SOBRE = /[\u00B9\u00B2\u00B3\u2070\u2074-\u2079]/;
+const REF_B = (() => {
+  const nomes = ("Gênesis|Êxodo|Levítico|Números|Deuteronômio|Josué|Juízes|Rute|Samuel|Reis|Crônicas|Esdras|Neemias|Ester|Jó|Salmos?|Provérbios|" +
+    "Eclesiastes|Cantares|Cânticos|Isaías|Jeremias|Lamentações|Ezequiel|Daniel|Oseias|Oséias|Joel|Amós|Obadias|Jonas|Miqueias|Miquéias|Naum|Habacuque|" +
+    "Sofonias|Ageu|Zacarias|Malaquias|Mateus|Marcos|Lucas|João|Atos|Romanos|Coríntios|Gálatas|Efésios|Filipenses|Colossenses|Tessalonicenses|" +
+    "Timóteo|Tito|Filemom|Hebreus|Tiago|Pedro|Judas|Apocalipse").split("|");
+  const semAc = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const todos = [...new Set(nomes.flatMap(x => [x, semAc(x), x.toUpperCase().replace("S?", "S?"), semAc(x).toUpperCase()]))].join("|");
+  const abrev = "Gn|Gên|Gen|Êx|Ex|Lv|Nm|Dt|Js|Jz|Rt|Sm|Rs|Cr|Ed|Ne|Et|Jó|Sl|Pv|Ec|Ct|Is|Jr|Lm|Ez|Dn|Os|Jl|Am|Ob|Jn|Mq|Na|Hc|Sf|Ag|Zc|Ml|Mt|Mc|Lc|Jo|At|Rm|Cor?|Gl|Ef|Fp|Cl|Ts|Tm|Tt|Fm|Hb|Tg|Pe|Jd|Ap";
+  const soCap = "Gn|Dt|Sl|Pv|Is|Jr|Mt|Mc|Lc|Jo|Rm|Hb|Ap";   // estas valem só com o capítulo: (Mt 5–7)
+  const ord = "(?:[1-3]\\s*|I{1,3}\\s+)?", v = "\\d{1,3}(?![\\d.,]\\d)";
+  const mais = "(?:\\s*(?:[-–—,]|\\se\\s|\\sa\\s)\\s*\\d{1,3}(?:[.:]\\d{1,3})?(?!\\d))*";
+  const corpo = "(?:" + ord + "(?:" + todos + "|" + abrev + ")\\.?\\s*\\d{1,3}\\s*[.:]\\s*" + v + mais +
+    "|" + ord + "(?:" + todos + "|(?:" + soCap + ")\\.?)\\s+\\d{1,3}(?!\\d)" + mais + ")";
+  return corpo;
+})();
+const MAIS_V = "(?:\\s*(?:[-–—,]|\\se\\s|\\sa\\s|\\sao\\s)\\s*\\d{1,3}(?!\\d))*";
+const REF_LOCAL = "(?:\\(\\s*\\d{1,3}[.:]\\d{1,3}(?!\\d)" + MAIS_V + "\\s*\\)|(?:[Vv]{1,2}\\.|[Vv]ers[íi]culos?|[Vv]ersos?)\\s*\\d{1,3}(?!\\d)" + MAIS_V + ")";
+const RE_REF = new RegExp("(^|[^\\p{L}\\d])(" + REF_B + "|" + REF_LOCAL + ")", "gu");
+const RE_REF_DEPOIS = new RegExp("^[\\s.,;]*(?:\\(\\s*(?:cf\\.?\\s*)?(?:" + REF_B + "|[Vv]{1,2}\\.\\s*\\d{1,3}" + MAIS_V + ")[^)]{0,20}\\)|" + REF_LOCAL + "|" + REF_B + ")", "u");
+const palavras = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z\s-]/g, " ").split(/[\s-]+/).filter(Boolean);
+/* as palavras da citação aparecem seguidas no texto do dia? */
+function noTextoDoDia(cit, dia) {
+  const c = palavras(cit); if (!c.length || !dia.length) return false;
+  if (c.length === 1) return c[0].length >= 4 && !/^(deus|jesus|senhor|cristo|para|como|voce|tudo|nada|aqui|hoje|isso|esse|este|quem|qual|porque|mais)$/.test(c[0]) && dia.includes(c[0]);
+  const igual = (a, b) => a === b || (Math.min(a.length, b.length) >= 5 && Math.abs(a.length - b.length) <= 2 && (a.startsWith(b) || b.startsWith(a)));
+  for (let i = 0; i < dia.length; i++) {
+    let k = 0, j = i, pulo = c.length >= 5 ? 1 : 0;      // citação longa pode omitir uma palavra ("pois")
+    while (k < c.length && j < dia.length) {
+      if (igual(c[k], dia[j])) { k++; j++; }
+      else if (k > 0 && pulo && igual(c[k], dia[j + 1] || "")) { pulo--; j++; }
+      else break;
+    }
+    if (k === c.length) return true;
+  }
+  return false;
+}
+function achaVersiculos(t, dia) {
+  const faixas = [];                                   // {i, f, k}  k "" = marca que some do texto
+  const livre = (i, f) => !faixas.some(x => i < x.f && f > x.i);
+  const comRef = f => { const m = t.slice(f).match(RE_REF_DEPOIS); return m ? f + m[0].length : f; };
+  const abre = i => /[“"«]/.test(t[i] || "");
+  const fecha = i => { const m = t.slice(i + 1).search(/[”"»]/); return m < 0 ? -1 : i + 1 + m + 1; };
+
+  // referências
+  const refs = []; let m;
+  RE_REF.lastIndex = 0;
+  while ((m = RE_REF.exec(t))) refs.push({ i: m.index + m[1].length, f: m.index + m[0].length });
+
+  // 1. [VERSÍCULO] no meio da frase
+  const marca = /[[(]\s*VERS[ÍI]CULOS?\s*[\])]\s*[:–-]?\s*/g;
+  while ((m = marca.exec(t))) {
+    const ini = m.index + m[0].length; let f = t.length;
+    if (abre(ini)) { const z = fecha(ini); if (z > 0) f = comRef(z); }
+    else { const r = refs.find(x => x.i > ini); if (r) f = r.f + (t[r.f] === ")" ? 1 : 0); }
+    faixas.push({ i: m.index, f: ini, k: null });
+    if (f > ini && livre(ini, f)) faixas.push({ i: ini, f, k: "vrs" });
+  }
+  // 2. número em sobrescrito: até o fim da linha, ou até fechar as aspas que o abriram
+  const s = t.search(SOBRE);
+  if (s >= 0 && livre(s, s + 1)) {
+    let i = s, f = t.length;
+    const q = t.slice(0, s).match(/[“"«]\s*$/);
+    if (q) { const z = fecha(q.index); if (z > 0) { i = q.index; f = comRef(z); } }
+    if (livre(i, f)) faixas.push({ i, f, k: "vrs" });
+  }
+  // 3 e 4. aspas
+  for (let p = 0; p < t.length; p++) {
+    if (!abre(p) || (t[p] === '"' && p > 0 && !/[\s([—–:.,*]/.test(t[p - 1]))) continue;
+    const z = fecha(p); if (z < 0) break;
+    const dentro = t.slice(p + 1, z - 1), f = comRef(z);
+    let sim = f > z || noTextoDoDia(dentro, dia);
+    if (!sim && palavras(dentro).length >= 4) {        // Romanos 3.23 diz: "..."
+      const r = refs.filter(x => x.f <= p).pop();
+      if (r) {
+        const meio = t.slice(r.f, p).replace(/\b(Jesus|Deus|Senhor|SENHOR|Paulo|Ele|Cristo|Palavra)\b/g, "");
+        // "John Stott, em Mt 7.15, diz: ..." é fala do autor, não versículo
+        const antes = t.slice(0, r.i).split(/[.!?]\s/).pop();
+        const autor = /[A-ZÀ-Ý][a-zà-ý]+ (?:(?:de|da|do|dos) )?[A-ZÀ-Ý][a-zà-ý]+|Lutero|Calvino|Spurgeon|Stott|Agostinho|Keller|Ryle|Lewis/.test(antes.replace(/\b(Jesus|Cristo|Deus|Senhor|Paulo|Pedro|Escrituras?|Bíblia|Palavra|Ele)\b/g, "x"));
+        sim = !autor && meio.length <= 60 && !/[A-ZÀ-Ý"”]/.test(meio);
+      }
+    }
+    if (sim && livre(p, f)) faixas.push({ i: p, f, k: "vrs" });
+    p = z - 1;
+  }
+  // só a referência
+  refs.forEach(r => { if (livre(r.i, r.f)) faixas.push({ i: r.i, f: r.f, k: "rfb" }); });
+
+  faixas.sort((a, b) => a.i - b.i);
+  const saida = []; let p = 0;
+  for (const x of faixas) {
+    if (x.i > p) saida.push(["", t.slice(p, x.i)]);
+    if (x.k) saida.push([x.k, t.slice(x.i, x.f)]);
+    p = x.f;
+  }
+  if (p < t.length) saida.push(["", t.slice(p)]);
+  return saida;
 }
 
 /* Renumera os itens: a cada frase principal (número), as letras recomeçam em "a". */
@@ -405,8 +534,11 @@ function marcador(nivel, n) {
 function textoDoP(p) {
   let t = "";
   for (const r of Array.from(p.getElementsByTagName("w:r"))) {
+    // número em sobrescrito pela formatação do Word vira o caractere sobrescrito
+    const va = r.getElementsByTagName("w:vertAlign")[0];
+    const sobre = va && va.getAttribute("w:val") === "superscript";
     for (const n of Array.from(r.childNodes)) {
-      if (n.nodeName === "w:t") t += n.textContent;
+      if (n.nodeName === "w:t") t += sobre ? n.textContent.replace(/\d/g, d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]) : n.textContent;
       else if (n.nodeName === "w:tab" || n.nodeName === "w:br") t += " ";
     }
   }
@@ -497,17 +629,15 @@ function corpoHTML(doc) {
     tags.forEach(([k, lbl]) => lb.appendChild(el("span", "tag " + k, lbl)));
     return lb;
   };
-  // o número em sobrescrito abre a citação bíblica; dela até o fim da linha é versículo
-  const SOBRE = /[\u00B9\u00B2\u00B3\u2070\u2074-\u2079]/;
+  const textoDia = palavras(doc.blocos.map(b => b.k === "verso" ? b.t : (i => i < 0 ? "" : b.t.slice(i))(String(b.t || "").search(SOBRE))).join(" "));
   const porTexto = (destino, t) => {
-    const i = String(t || "").search(SOBRE);
-    if (i < 0) { destino.appendChild(document.createTextNode(t)); return; }
-    if (i > 0) destino.appendChild(document.createTextNode(t.slice(0, i)));
-    destino.appendChild(el("span", "vrs", t.slice(i)));
+    for (const [k, x] of achaVersiculos(String(t || ""), textoDia)) {
+      destino.appendChild(k ? el("span", k, x) : document.createTextNode(x));
+    }
   };
   const corDoBloco = tags => {
     const c = (tags || []).map(x => x[0]);
-    return c.includes("sl") ? "sl" : c.includes("ap") ? "ap" : c.includes("il") ? "il" : "";
+    return c.includes("sl") ? "sl" : c.includes("re") ? "re" : c.includes("tr") ? "tr" : c.includes("ap") ? "ap" : c.includes("il") ? "il" : "";
   };
 
   for (const b of doc.blocos) {
@@ -519,6 +649,7 @@ function corpoHTML(doc) {
       n = el("div", "head");
       const lb = etiquetas(b.tags); if (lb) { lb.classList.add("cent"); n.appendChild(lb); }
       n.appendChild(document.createTextNode(b.t));
+      if (b.tempo) n.appendChild(el("span", "tempo", b.tempo));
       if (!b.leve) abreSec(b.t.replace(/\s+/g, " ").trim(), n);
     } else if (b.k === "mov") {
       n = el("div", "mov");
@@ -526,6 +657,7 @@ function corpoHTML(doc) {
       n.appendChild(el("div", "n", "MOVIMENTO " + b.n));
       const h = el("h2", null, b.t); n.appendChild(h);
       if (b.vv) n.appendChild(el("div", "vv", b.vv));
+      if (b.tempo) n.appendChild(el("div", "tempo", b.tempo));
       abreSec(b.n + " – " + b.t, n);
     } else if (b.k === "big" || b.k === "map") {
       n = el("div", b.k === "big" ? "big" : "map");
@@ -597,6 +729,8 @@ async function apagarPasta(nome) {
 
 /* ========== telas ========== */
 function render() {
+  // versão nova que chegou durante a pregação ou a edição: só entra agora, na biblioteca
+  if (S.versaoNova && S.view === "lib") { S.versaoNova = false; location.reload(); return; }
   const app = $("#app");
   if (S.relogio) { clearInterval(S.relogio); S.relogio = null; }
   app.innerHTML = "";
@@ -776,7 +910,7 @@ function telaEditor() {
     </div>
     <div class="field"><label for="f-texto">Esboço</label>
       <textarea id="f-texto" placeholder="Cole aqui o esboço inteiro, da primeira linha do título até a última da conclusão."></textarea>
-      <div class="hint">A primeira linha com <b>|</b> vira título e referência. Movimentos em romanos (I – …), itens 1. / a. / i., versículos, (APLICAÇÃO), (ILUSTRAÇÃO) e [SLIDE NN] são reconhecidos sozinhos.</div>
+      <div class="hint">A primeira linha com <b>|</b> vira título e referência. Movimentos em romanos (I – …), itens 1. / a. / i., versículos, (APLICAÇÃO), (ILUSTRAÇÃO), [SLIDE NN], [REFRÃO] e [TRANSIÇÃO] são reconhecidos sozinhos. Para garantir um versículo no meio da frase, ponha <b>[VERSÍCULO]</b> antes das aspas.</div>
     </div>
     <div class="row">
       <div class="field" style="flex:2 1 220px"><label for="f-titulo">Título</label><input id="f-titulo" placeholder="O REI QUE…"></div>
@@ -994,7 +1128,14 @@ function alternaTimer() {
   pintaTempo();
 }
 function pararTick() { if (S.tick) { clearInterval(S.tick); S.tick = null; } }
-async function pedirTelaAcesa() { try { if (navigator.wakeLock && !S.wl) S.wl = await navigator.wakeLock.request("screen"); } catch (e) { } }
+async function pedirTelaAcesa() {
+  if (!navigator.wakeLock || (S.wl && !S.wl.released)) return;
+  try { S.wl = await navigator.wakeLock.request("screen"); } catch (e) { }
+}
+/* o aparelho solta a tela acesa quando se sai do app; na volta, pede de novo */
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && S.view === "pulpito" && S.t.rodando) pedirTelaAcesa();
+});
 function vibra(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
 
 function pintaTempo() {
@@ -1161,7 +1302,9 @@ if ("serviceWorker" in navigator) {
           const novo = reg.installing;
           if (!novo) return;
           novo.addEventListener("statechange", () => {
-            if (novo.state === "installed" && navigator.serviceWorker.controller) location.reload();
+            if (novo.state !== "installed" || !navigator.serviceWorker.controller) return;
+            // nunca recarrega com o sermão ou o editor abertos: espera voltar à biblioteca
+            if (S.view === "lib") location.reload(); else S.versaoNova = true;
           });
         });
       })

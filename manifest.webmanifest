@@ -1,14 +1,14 @@
 {
-  "name": "Púlpito — esboços de sermão",
-  "short_name": "Púlpito",
+  "name": "Arauto — esboços de sermão",
+  "short_name": "Arauto",
   "description": "Esboços de sermão com cronômetro e ritmo por movimento, para o púlpito.",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F5F6F8",
-  "theme_color": "#1E3A6B",
+  "background_color": "#828770",
+  "theme_color": "#828770",
   "icons": [
     {
       "src": "./icon-192.png",

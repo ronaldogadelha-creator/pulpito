@@ -1,13 +1,13 @@
-/* Púlpito — funciona sem internet.
+/* Arauto — funciona sem internet.
    Troque a versão abaixo sempre que publicar uma mudança. */
-const VERSAO = "pulpito-v14";
+const VERSAO = "pulpito-v15";
 const ARQUIVOS = [
   "./", "./index.html", "./jszip.min.js", "./manifest.webmanifest",
   "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -26,7 +26,7 @@ self.addEventListener("fetch", e => {
   const ehPagina = req.mode === "navigate" || /\/(index\.html)?$/.test(new URL(req.url).pathname);
   if (ehPagina) {
     e.respondWith(
-      fetch(req).then(resp => {
+      fetch(req, { cache: "no-cache" }).then(resp => {   // sem isso o navegador devolve a página velha que tem guardada
         if (resp && resp.ok) { const c = resp.clone(); caches.open(VERSAO).then(k => k.put("./index.html", c)); }
         return resp;
       }).catch(() => caches.match("./index.html").then(r => r || caches.match(req)))

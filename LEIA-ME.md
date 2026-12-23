@@ -1,4 +1,4 @@
-# Púlpito — instalar no iPad e funcionar sem internet
+# Arauto — instalar no iPad e funcionar sem internet
 
 Estes arquivos formam o app inteiro. Depois de publicados uma vez, o iPad
 guarda tudo e o app abre pelo ícone, mesmo sem sinal.
@@ -62,3 +62,13 @@ nos dois fica com a versão mais recente.
    de que há coisa nova.
 3. No iPad, abra o app com internet, feche e abra de novo. Ele já está
    atualizado — e os esboços guardados continuam lá.
+
+## Trocar o nome e o ícone no iPad (só na passagem de Púlpito para Arauto)
+
+O app se atualiza sozinho, mas o nome e o desenho na Tela de Início só mudam se
+ele for instalado de novo. **Apagar o ícone pode apagar os esboços guardados**, então:
+
+1. No app antigo, toque em **Exportar** e confira se o arquivo foi salvo em Arquivos.
+2. Só depois apague o ícone antigo.
+3. Abra o endereço no Safari e use **Adicionar à Tela de Início**.
+4. No app novo, toque em **Importar** e escolha o arquivo.

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Púlpito</title>
+<title>Arauto</title>
 <meta name="description" content="Esboços de sermão com cronômetro e ritmo por movimento.">
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#1E3A6B">
+<meta name="theme-color" content="#828770">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Púlpito">
+<meta name="apple-mobile-web-app-title" content="Arauto">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" href="./icon-192.png">
 <style>
@@ -20,25 +20,27 @@ img{max-width:100%}
 
 /* Layout: biblioteca em cartões → editor de colagem → leitura corrida com barra de tempo fixa em cima e controles fixos embaixo. */
 :root{
-  --bg:#F5F6F8; --surface:#FFFFFF; --surface-2:#EDEFF3;
-  --fg:#141921; --muted:#5B6673; --line:#D8DDE4;
-  --navy:#1E3A6B; --navy-soft:#E6EBF5;
+  --bg:#F3F1E9; --surface:#FDFCF8; --surface-2:#E8E4D8;
+  --fg:#2A2C25; --muted:#656857; --line:#D6D0C1;
+  --oliva:#828770; --off:#F3F1E9; --areia:#C9B199;      /* identidade da Kairós */
+  --prim:#4B523A; --prim-soft:#E5E7DB;
   --wine:#8C2033; --wine-soft:#F6E7E9;
-  --ochre:#8A5A0B; --ochre-soft:#F7EEDC;
-  --verde:#1A6049; --verde-soft:#E2F0E9;
+  --ochre:#8A5A0B; --ochre-soft:#FAE9C6;
+  --verde:#12694A; --verde-soft:#D6EEE1;
   --roxo:#5B3A96; --roxo-soft:#EDE8F8;
   --verm:#C21F1F; --verm-soft:#FBE6E4;
   --ciano:#0A6478; --ciano-soft:#DCF0F5;
   --ahead:#1C6B4C; --behind:#A8641B; --over:#B0241C;
-  --shadow:0 1px 2px rgba(20,25,33,.06), 0 6px 20px rgba(20,25,33,.07);
+  --shadow:0 1px 2px rgba(51,53,46,.07);
+  --tit: "Montserrat", "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
   --display: Georgia, "Iowan Old Style", "Times New Roman", serif;
   --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
   --ps:21; /* corpo do púlpito, em px */
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0D1117; --surface:#161C25; --surface-2:#1E2633;
-  --fg:#E7E9ED; --muted:#98A3B1; --line:#2A3443;
-  --navy:#9BBCF0; --navy-soft:#1A2740;
+  --bg:#171913; --surface:#20231B; --surface-2:#2B2F25;
+  --fg:#F0EDE3; --muted:#A5A894; --line:#383D30;
+  --prim:#C3CAA6; --prim-soft:#2C3124;
   --wine:#EB9AA4; --wine-soft:#2E1C21;
   --ochre:#DFB25C; --ochre-soft:#2C2416;
   --verde:#6FD1AB; --verde-soft:#14281F;
@@ -46,13 +48,13 @@ img{max-width:100%}
   --verm:#FF8A7A; --verm-soft:#331815;
   --ciano:#6CC9DE; --ciano-soft:#10272E;
   --ahead:#64D3A6; --behind:#E0A95C; --over:#FF7A6B;
-  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  --shadow:0 1px 2px rgba(0,0,0,.35);
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#0D1117; --surface:#161C25; --surface-2:#1E2633;
-  --fg:#E7E9ED; --muted:#98A3B1; --line:#2A3443;
-  --navy:#9BBCF0; --navy-soft:#1A2740;
+  --bg:#171913; --surface:#20231B; --surface-2:#2B2F25;
+  --fg:#F0EDE3; --muted:#A5A894; --line:#383D30;
+  --prim:#C3CAA6; --prim-soft:#2C3124;
   --wine:#EB9AA4; --wine-soft:#2E1C21;
   --ochre:#DFB25C; --ochre-soft:#2C2416;
   --verde:#6FD1AB; --verde-soft:#14281F;
@@ -60,7 +62,7 @@ img{max-width:100%}
   --verm:#FF8A7A; --verm-soft:#331815;
   --ciano:#6CC9DE; --ciano-soft:#10272E;
   --ahead:#64D3A6; --behind:#E0A95C; --over:#FF7A6B;
-  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  --shadow:0 1px 2px rgba(0,0,0,.35);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -68,13 +70,13 @@ html,body{height:100%}
 body{background:var(--bg); color:var(--fg); font-family:var(--ui); -webkit-text-size-adjust:100%}
 button,input,textarea,select{font:inherit; color:inherit}
 button{cursor:pointer; background:none; border:none}
-:focus-visible{outline:2px solid var(--navy); outline-offset:2px; border-radius:6px}
+:focus-visible{outline:2px solid var(--prim); outline-offset:2px; border-radius:6px}
 .wrap{padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:18px 28px; max-width:860px; margin:0 auto}
 h1,h2,h3{text-wrap:balance; margin:0}
 .eyebrow{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:600}
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 15px; border-radius:10px; background:var(--surface); border:1px solid var(--line); font-weight:500; font-size:14px; box-shadow:var(--shadow)}
-.btn.primary{background:var(--navy); border-color:var(--navy); color:#fff}
-:root[data-theme="dark"] .btn.primary, :root:not([data-theme="light"]) .btn.primary{color:#0D1117}
+.btn.primary{background:var(--prim); border-color:var(--prim); color:#fff}
+:root[data-theme="dark"] .btn.primary, :root:not([data-theme="light"]) .btn.primary{color:#171913}
 @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) .btn.primary{color:#fff} }
 .btn.ghost{background:transparent; box-shadow:none}
 .btn.danger{color:var(--over); border-color:var(--line)}
@@ -84,16 +86,28 @@ h1,h2,h3{text-wrap:balance; margin:0}
 
 /* ---------- biblioteca ---------- */
 .lib-head{display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; margin-bottom:18px}
-.brand{font-family:var(--display); font-weight:700; font-size:27px; letter-spacing:-.01em; line-height:1.1}
-.brand span{color:var(--navy)}
+.brand{font-family:var(--tit); font-weight:700; font-size:22px; letter-spacing:.01em; line-height:1.15; color:var(--prim)}
+/* faixa de abertura */
+.capa{background:var(--oliva); color:#fff; padding:calc(env(safe-area-inset-top,0px) + 26px) max(18px, env(safe-area-inset-right,0px)) 24px max(18px, env(safe-area-inset-left,0px)); margin-top:calc(-1 * env(safe-area-inset-top,0px))}
+.capa .in{max-width:860px; margin:0 auto; display:flex; align-items:center; gap:20px; flex-wrap:wrap}
+.capa svg{width:104px; height:104px; flex:none; color:var(--off); margin:-6px 0 -6px -8px}
+.capa h1{font-family:var(--tit); font-weight:700; font-size:40px; letter-spacing:.16em; line-height:1; margin-right:-.16em}
+.capa p{margin:10px 0 0; font-family:var(--display); font-style:italic; font-size:19px; line-height:1.3}
+.capa .btn{background:var(--off); color:#33352E; border-color:var(--off); font-weight:600; padding:13px 19px; font-size:15px}
+@media (max-width:560px){ .capa{padding-bottom:18px} .capa svg{width:72px; height:72px} .capa h1{font-size:28px} .capa p{font-size:16px} .capa .in{gap:12px} .capa .btn{width:100%} .capa .spacer{display:none} }
+.rodape{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:26px; padding-top:14px; border-top:1px solid var(--line)}
+.rodape .btn{padding:9px 12px; font-size:13px; border-color:transparent}
+.rodape .eyebrow{margin-left:auto; letter-spacing:.06em; text-transform:none; font-weight:500}
 .cards{display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .card{background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:16px; display:flex; flex-direction:column; gap:8px; min-width:0; text-align:left; width:100%}
-.card h3{font-family:var(--display); font-size:19px; font-weight:600; line-height:1.25; min-width:0; overflow-wrap:anywhere}
+.card h3{font-family:var(--tit); font-size:17px; font-weight:600; line-height:1.3; min-width:0; overflow-wrap:anywhere}
 .card .ref{color:var(--wine); font-family:var(--display); font-weight:600; font-size:14px}
 .card .meta{display:flex; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums}
+.pasta{border-left:6px solid var(--oliva)}
+.pasta .ult{flex:1 1 100%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .pasta h3{display:flex; align-items:center; gap:9px}
-.pasta h3 .ic{width:22px; height:17px; flex:none; border-radius:2px 5px 5px 5px; background:var(--navy); position:relative}
-.pasta h3 .ic::before{content:""; position:absolute; top:-4px; left:0; width:9px; height:5px; border-radius:2px 2px 0 0; background:var(--navy)}
+.pasta h3 .ic{width:22px; height:17px; flex:none; border-radius:2px 5px 5px 5px; background:var(--prim); position:relative}
+.pasta h3 .ic::before{content:""; position:absolute; top:-4px; left:0; width:9px; height:5px; border-radius:2px 2px 0 0; background:var(--prim)}
 .pasta.solta h3 .ic{background:var(--muted)}
 .pasta.solta h3 .ic::before{background:var(--muted)}
 .num-badge{flex:none; font-variant-numeric:tabular-nums; font-family:var(--ui); font-size:12px; font-weight:600; color:var(--wine); background:var(--wine-soft); border-radius:6px; padding:2px 7px; align-self:flex-start}
@@ -116,8 +130,8 @@ h1,h2,h3{text-wrap:balance; margin:0}
 .stat{background:var(--surface-2); border-radius:9px; padding:7px 11px; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
 .stat b{color:var(--fg); font-weight:600}
 .drop{border:1px dashed var(--line); background:var(--surface); border-radius:14px; padding:18px 16px; display:grid; gap:9px; justify-items:center; text-align:center; margin-bottom:16px}
-.drop.on{border-color:var(--navy); background:var(--navy-soft)}
-.drop b{font-family:var(--display); font-size:17px; font-weight:600}
+.drop.on{border-color:var(--prim); background:var(--prim-soft)}
+.drop b{font-family:var(--tit); font-size:16px; font-weight:600}
 .drop .ou{font-size:12px; color:var(--muted); letter-spacing:.1em; text-transform:uppercase}
 .drop .hint{font-size:12px; color:var(--muted); line-height:1.5; max-width:46ch}
 .drop label.btn{cursor:pointer}
@@ -127,8 +141,8 @@ h1,h2,h3{text-wrap:balance; margin:0}
 .topbar{position:sticky; top:env(safe-area-inset-top,0px); z-index:30; background:var(--surface); border-bottom:1px solid var(--line);
   padding-left:max(14px, env(safe-area-inset-left,0px)); padding-right:max(14px, env(safe-area-inset-right,0px)); padding-block:9px 7px; box-shadow:var(--shadow)}
 .topbar.flash{animation:flash 1.6s ease-out 2}
-@keyframes flash{0%,100%{background:var(--surface)} 35%{background:var(--navy-soft)}}
-@media (prefers-reduced-motion: reduce){ .topbar.flash{animation:none; outline:2px solid var(--navy); outline-offset:-2px} }
+@keyframes flash{0%,100%{background:var(--surface)} 35%{background:var(--prim-soft)}}
+@media (prefers-reduced-motion: reduce){ .topbar.flash{animation:none; outline:2px solid var(--prim); outline-offset:-2px} }
 .clockrow{display:flex; align-items:flex-start; gap:8px}
 .col{flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:3px; align-items:flex-start}
 .col.c{align-items:center} .col.r{align-items:flex-end}
@@ -141,28 +155,29 @@ h1,h2,h3{text-wrap:balance; margin:0}
 .pace.ahead{color:var(--ahead)} .pace.behind{color:var(--behind)} .pace.late{color:var(--over)}
 .track{position:relative; height:9px; margin:9px 0 6px; display:flex; gap:2px}
 .seg{flex:1 1 auto; background:var(--surface-2); border-radius:3px; position:relative; overflow:hidden; min-width:3px; padding:0; border:none}
-.seg.done i{width:100%} .seg i{position:absolute; inset:0 auto 0 0; width:0; background:var(--navy); display:block}
-.seg.cur{box-shadow:0 0 0 2px var(--navy)}
+.seg.done i{width:100%} .seg i{position:absolute; inset:0 auto 0 0; width:0; background:var(--prim); display:block}
+.seg.cur{box-shadow:0 0 0 2px var(--prim)}
 .ghost-tick{position:absolute; top:-3px; width:2px; height:15px; background:var(--muted); border-radius:2px; transform:translateX(-1px)}
 .ghost-tick.late{background:var(--over)}
 .wherebar{display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); min-width:0}
-.wherebar b{color:var(--navy); font-weight:600; font-family:var(--display); font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.wherebar b{color:var(--prim); font-weight:600; font-family:var(--tit); font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .num.hora{color:var(--fg)}
 
 #sermao{padding-left:max(18px, env(safe-area-inset-left,0px)); padding-right:max(18px, env(safe-area-inset-right,0px));
   padding-block:20px 0; width:100%; margin:0 auto; font-family:var(--display); font-size:calc(var(--ps) * 1px); line-height:1.52}
-#sermao .doc-title{font-size:1.12em; font-weight:700; text-align:center; line-height:1.3; color:var(--navy); margin-bottom:.2em}
+#sermao .doc-title{font-family:var(--tit); font-size:1.08em; font-weight:700; text-align:center; line-height:1.3; color:var(--prim); margin-bottom:.2em}
 #sermao .doc-sub{text-align:center; color:var(--muted); font-size:.62em; font-family:var(--ui); letter-spacing:.04em; text-transform:uppercase; margin-bottom:1.4em}
 .sec{scroll-margin-top:120px}
-.head{font-weight:700; color:var(--navy); text-align:center; font-size:.95em; letter-spacing:.02em; margin:1.5em 0 .5em; padding:.25em .4em; background:var(--navy-soft); border-radius:8px}
-.mov{margin:1.7em 0 .6em; border-left:4px solid var(--navy); padding-left:.6em}
+.head{font-family:var(--tit); font-weight:700; color:#fff; text-align:center; font-size:.88em; letter-spacing:.06em; margin:1.6em 0 .6em; padding:.45em .5em; background:#686D56; border-radius:10px}
+.head .tempo{color:#fff}
+.mov{margin:1.8em 0 .7em; border-left:6px solid var(--oliva); padding:.1em 0 .1em .65em}
 .mov .n{font-family:var(--ui); font-size:.55em; font-weight:600; letter-spacing:.12em; color:var(--muted)}
-.mov h2{font-size:1.06em; font-weight:700; color:var(--navy); line-height:1.25}
+.mov h2{font-family:var(--tit); font-size:1em; font-weight:700; color:var(--prim); line-height:1.25}
 .mov .vv{font-family:var(--ui); font-size:.58em; color:var(--wine); font-weight:500}
 .big{margin:1em 0; padding:.7em .85em; border:1px solid var(--wine); border-radius:12px; background:var(--wine-soft); color:var(--wine); font-weight:600; font-size:1.02em; line-height:1.4}
 .map{margin:.8em 0; padding:.55em .8em; border-radius:10px; background:var(--surface-2); color:var(--muted); font-size:.84em; line-height:1.45}
 .verse{margin:.85em 0; padding:.5em .9em; border-left:3px solid var(--wine); background:var(--wine-soft); color:var(--wine); font-style:italic; font-weight:500; line-height:1.45}
-.lit{margin:.7em 0; padding:.5em .85em; border-left:3px solid var(--navy); background:var(--navy-soft); font-weight:600}
+.lit{margin:.7em 0; padding:.5em .85em; border-left:3px solid var(--prim); background:var(--prim-soft); font-weight:600}
 /* citação bíblica dentro de uma frase: começa no número em sobrescrito */
 .vrs{font-style:italic; font-weight:600; color:var(--wine); background:var(--wine-soft);
   box-shadow:inset 2px 0 0 var(--wine); border-radius:0 4px 4px 0; padding:.06em .3em .06em .34em;
@@ -172,11 +187,11 @@ h1,h2,h3{text-wrap:balance; margin:0}
 .rfb{color:var(--wine); font-weight:700}
 .tempo{font-family:var(--ui); font-size:.62em; font-weight:500; letter-spacing:0; color:var(--muted)}
 .head .tempo{display:block; margin-top:.15em}
-.bloco{font-family:var(--ui); font-size:.56em; font-weight:600; letter-spacing:.14em; color:var(--navy); margin:1.3em 0 .35em; display:flex; align-items:center; gap:8px}
+.bloco{font-family:var(--ui); font-size:.56em; font-weight:600; letter-spacing:.14em; color:var(--prim); margin:1.3em 0 .35em; display:flex; align-items:center; gap:8px}
 .bloco::after{content:""; flex:1; height:1px; background:var(--line)}
 .it{display:flex; gap:.45em; margin:.52em 0; align-items:baseline}
 .it.l1{padding-left:1.4em} .it.l2{padding-left:2.8em}
-.it .mk{color:var(--navy); font-weight:700; flex:none; font-variant-numeric:tabular-nums}
+.it .mk{color:var(--prim); font-weight:700; flex:none; font-variant-numeric:tabular-nums}
 .it.l1 .mk, .it.l2 .mk{font-weight:600; color:var(--muted)}
 .it .tx{min-width:0; flex:1}
 .it.l0 > .tx{font-weight:500}
@@ -185,8 +200,8 @@ h1,h2,h3{text-wrap:balance; margin:0}
 .it.mark.l2{padding-left:.85em; margin-left:2.8em}
 .it.mark .tx{display:block; font-weight:600}
 .it.mark .mk{font-weight:700}
-.it.m-pr{border-color:var(--navy); background:var(--navy-soft)}
-.it.m-pr .mk{color:var(--navy)}
+.it.m-pr{border-color:var(--oliva); background:var(--prim-soft)}
+.it.m-pr .mk{color:var(--prim)}
 .it.m-ap{border-color:var(--verde); background:var(--verde-soft)}
 .it.m-il{border-color:var(--ochre); background:var(--ochre-soft)}
 .it.m-re{border-color:var(--roxo); background:var(--roxo-soft)}
@@ -213,19 +228,37 @@ h1,h2,h3{text-wrap:balance; margin:0}
   padding-left:max(12px, env(safe-area-inset-left,0px)); padding-right:max(12px, env(safe-area-inset-right,0px));
   padding-top:9px; padding-bottom:calc(9px + env(safe-area-inset-bottom,0px)); display:flex; gap:8px; align-items:center}
 .cbtn{width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--surface-2); display:grid; place-items:center; font-size:15px; font-weight:600; flex:none}
-.cbtn.go{background:var(--navy); border-color:var(--navy); color:#fff; width:58px}
-:root[data-theme="dark"] .cbtn.go{color:#0D1117}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .cbtn.go{color:#0D1117} }
+.cbtn.go{background:var(--prim); border-color:var(--prim); color:#fff; width:58px}
+:root[data-theme="dark"] .cbtn.go{color:#171913}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .cbtn.go{color:#171913} }
 .sheet{position:fixed; inset:auto 0 0 0; z-index:40; background:var(--surface); border-top:1px solid var(--line); border-radius:16px 16px 0 0; box-shadow:var(--shadow);
   padding-left:max(18px, env(safe-area-inset-left,0px)); padding-right:max(18px, env(safe-area-inset-right,0px));
   padding-top:16px; padding-bottom:calc(18px + env(safe-area-inset-bottom,0px)); max-height:78vh; overflow:auto; max-width:860px; margin:0 auto}
-.sheet h3{font-family:var(--display); font-size:19px; margin-bottom:4px}
+.sheet h3{font-family:var(--tit); font-size:19px; margin-bottom:4px}
 .tbl{width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; font-variant-numeric:tabular-nums}
 .tbl th{text-align:left; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; padding:6px 4px; border-bottom:1px solid var(--line)}
 .tbl td{padding:7px 4px; border-bottom:1px solid var(--line)}
 .tbl td.d{font-weight:600; text-align:right}
 .tbl td.d.ahead{color:var(--ahead)} .tbl td.d.behind{color:var(--behind)}
 .tbl td.nm{font-family:var(--display); font-weight:600}
+/* ---------- edição dentro da pregação ---------- */
+.cbtn svg{width:21px; height:21px}
+.cbtn.txt{width:auto; padding:0 15px; display:flex; align-items:center; gap:8px; font-size:14px}
+.cbtn:disabled{opacity:.4}
+#barra-ed .cbtn.txt{width:auto; padding:0 14px}
+@media (max-width:480px){ .bottombar .cbtn.txt span{display:none} .bottombar .cbtn.txt{padding:0; width:44px; justify-content:center} .bottombar{gap:5px; padding-left:8px; padding-right:8px} #barra .cbtn{width:42px} #barra .cbtn.go{width:50px} #barra-ed .cbtn.txt{width:auto; padding:0 12px} #barra-ed .aviso-ed{font-size:12px} }
+.editando [data-l]{cursor:pointer; outline:1.5px dashed var(--areia); outline-offset:3px; border-radius:8px}
+.aviso-ed{flex:1; min-width:0; text-align:center; font-size:14px; line-height:1.3; color:var(--muted)}
+.ed{font-family:var(--ui); background:var(--surface); border:2px solid var(--oliva); border-radius:14px; padding:12px; margin:.8em 0; scroll-margin:140px}
+.ed .row{gap:7px}
+.ed .btn{padding:9px 13px; font-size:14px; min-height:42px; box-shadow:none}
+.ed .tp{padding:8px 11px; font-size:13px}
+.ed .tp[aria-pressed="true"]{background:var(--prim); border-color:var(--prim); color:var(--bg)}
+.ed textarea{display:block; width:100%; margin:10px 0; padding:11px 13px; font-family:var(--display); font-size:max(16px, calc(var(--ps) * .92px)); line-height:1.45; background:var(--bg); border:1px solid var(--line); border-radius:10px; resize:none; overflow:hidden}
+.ed .hint{font-size:12.5px; color:var(--muted); line-height:1.4; margin-top:9px}
+.tudo{position:fixed; inset:0; z-index:60; background:var(--bg); display:flex; flex-direction:column; gap:10px;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(14px, env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(14px, env(safe-area-inset-left,0px))}
+.tudo textarea{flex:1; width:100%; font-family:var(--display); font-size:18px; line-height:1.5; padding:14px; background:var(--surface); border:1px solid var(--line); border-radius:12px; resize:none}
 .scrim{position:fixed; inset:0; z-index:35; background:rgba(10,14,20,.42)}
 .toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(76px + env(safe-area-inset-bottom,0px)); z-index:50; background:var(--fg); color:var(--bg); padding:9px 15px; border-radius:999px; font-size:13px; font-weight:500; box-shadow:var(--shadow)}
 </style>
@@ -242,10 +275,10 @@ const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;",
 const mmss = ms => { const neg = ms < 0; ms = Math.abs(ms); const t = Math.floor(ms / 1000); const m = Math.floor(t / 60), s = t % 60; return (neg ? "-" : "") + m + ":" + String(s).padStart(2, "0"); };
 const uid = () => "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const LS = "pulpito.v2";
-const APP_VER = "13";
+const APP_VER = "14";
 
 function lsGet() { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) { return {}; } }
-function lsSet(o) { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) { } }
+function lsSet(o) { try { localStorage.setItem(LS, JSON.stringify(o)); return true; } catch (e) { return false; } }
 
 /* ========== estado ========== */
 const S = {
@@ -262,13 +295,13 @@ async function carregar() {
   S.pastas = local.pastas || [];
   S.sermoes = (local.sermoes || []).sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0));
 }
-function salvarLocal() { const o = lsGet(); o.sermoes = S.sermoes; o.ps = S.ps; o.pastas = S.pastas; lsSet(o); }
+function salvarLocal() { const o = lsGet(); o.sermoes = S.sermoes; o.ps = S.ps; o.pastas = S.pastas; return lsSet(o); }
 async function salvar(s) {
   s.atualizadoEm = Date.now();
   const i = S.sermoes.findIndex(x => x.id === s.id);
   if (i >= 0) S.sermoes[i] = s; else S.sermoes.unshift(s);
   S.sermoes.sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0));
-  salvarLocal();
+  return salvarLocal();
 }
 async function apagar(id) { S.sermoes = S.sermoes.filter(x => x.id !== id); salvarLocal(); }
 
@@ -324,7 +357,10 @@ function parse(bruto) {
   const linhas = String(bruto || "").replace(/\r/g, "").split("\n");
   const blocos = []; let titulo = null, ref = null, nivelAnt = -1, espera = [];
 
+  let nl = -1;                                         // cada bloco guarda a linha de onde veio: é o que a edição usa
+  const poe = b => { b.l = nl; blocos.push(b); };
   for (const cru of linhas) {
+    nl++;
     let t = cru.replace(/\t/g, "  ").trim();
     if (!t) continue;
 
@@ -346,31 +382,31 @@ function parse(bruto) {
       const cab = p[0];
       const m = cab.match(/^(.*?)[\s]*[—–-]\s*([^—–]+)$/);
       titulo = m ? m[1].trim() : cab; ref = m ? m[2].trim() : (p[1] || "");
-      blocos.push({ k: "titulo", t: titulo, sub: [ref, p.slice(1).join(" · ")].filter(Boolean).join("  ·  ") });
+      poe({ k: "titulo", t: titulo, sub: [ref, p.slice(1).join(" · ")].filter(Boolean).join("  ·  ") });
       continue;
     }
 
     // literal (fala exata)
-    if (/^▸▸/.test(t)) { blocos.push({ k: "lit", t: t.replace(/^▸▸\s*/, ""), tags }); continue; }
+    if (/^▸▸/.test(t)) { poe({ k: "lit", t: t.replace(/^▸▸\s*/, ""), tags }); continue; }
     // versículo: linha com a marca [VERSÍCULO] ou em itálico no arquivo
-    if (MARCA_V.test(t)) { blocos.push({ k: "verso", t: t.replace(MARCA_V, ""), tags }); continue; }
-    if (italico && !tags.some(x => x[0] !== "sl") && !/^\[?\s*BIG\s*IDEI?A/i.test(t)) { blocos.push({ k: "verso", t, tags }); continue; }
+    if (MARCA_V.test(t)) { poe({ k: "verso", t: t.replace(MARCA_V, ""), tags }); continue; }
+    if (italico && !tags.some(x => x[0] !== "sl") && !/^\[?\s*BIG\s*IDEI?A/i.test(t)) { poe({ k: "verso", t, tags }); continue; }
     // rótulo de bloco
-    if (/▸\s*$/.test(t)) { blocos.push({ k: "bloco", t: t.replace(/\s*▸\s*$/, "") }); continue; }
+    if (/▸\s*$/.test(t)) { poe({ k: "bloco", t: t.replace(/\s*▸\s*$/, "") }); continue; }
     // big ideia
-    if (/^\[?\s*BIG\s*IDEI?A\s*\]?\s*:?/i.test(t)) { blocos.push({ k: "big", t: t.replace(/^\[?\s*BIG\s*IDEI?A\s*\]?\s*:?\s*/i, ""), tags }); continue; }
+    if (/^\[?\s*BIG\s*IDEI?A\s*\]?\s*:?/i.test(t)) { poe({ k: "big", t: t.replace(/^\[?\s*BIG\s*IDEI?A\s*\]?\s*:?\s*/i, ""), tags }); continue; }
     // anúncio dos movimentos
-    if (/^(caminharemos|veremos|percorreremos)\b/i.test(t) && /\bI\s*[–-]/.test(t)) { blocos.push({ k: "map", t, tags }); continue; }
+    if (/^(caminharemos|veremos|percorreremos)\b/i.test(t) && /\bI\s*[–-]/.test(t)) { poe({ k: "map", t, tags }); continue; }
     // movimento romano
     const mov = t.match(/^([IVX]{1,4})\s*[–—-]\s*(.+)$/);
     if (mov && ROMANO.test(mov[1]) && mov[1].length) {
       let resto = mov[2].trim(), vv = "";
       const mv = resto.match(/\(([^)]*v{1,2}[^)]*)\)\s*$/i);
       if (mv) { vv = mv[1].trim(); resto = resto.slice(0, mv.index).trim(); }
-      blocos.push({ k: "mov", n: mov[1], t: resto, vv, tempo, tags }); nivelAnt = -1; continue;
+      poe({ k: "mov", n: mov[1], t: resto, vv, tempo, tags }); nivelAnt = -1; continue;
     }
     // leitura do texto
-    if (/^(LER TEXTO|LEITURA|TEXTO)\s*:/i.test(t)) { blocos.push({ k: "head", t, leve: true, tags }); continue; }
+    if (/^(LER TEXTO|LEITURA|TEXTO)\s*:/i.test(t)) { poe({ k: "head", t, leve: true, tags }); continue; }
     // itens numerados (a etiqueta pode vir antes ou depois do número)
     let m, nivel = null, mk = "";
     if ((m = t.match(/^(\d{1,2})\s*[.)]\s+(.*)$/))) { nivel = 0; mk = m[1] + "."; t = m[2]; }
@@ -380,15 +416,15 @@ function parse(bruto) {
     }
     if (nivel !== null) {
       t = puxaTags(t, tags);
-      blocos.push({ k: "it", n: nivel, mk, t, tags }); nivelAnt = nivel; continue;
+      poe({ k: "it", n: nivel, mk, t, tags }); nivelAnt = nivel; continue;
     }
     // versículo: começa com número de versículo (comum ou sobrescrito)
-    if (/^[¹²³⁰⁴-⁹]/.test(t) || /^\d{1,3}\s+[^\s\d]/.test(t)) { blocos.push({ k: "verso", t, tags }); continue; }
+    if (/^[¹²³⁰⁴-⁹]/.test(t) || /^\d{1,3}\s+[^\s\d]/.test(t)) { poe({ k: "verso", t, tags }); continue; }
     // cabeçalho em caixa alta
     const letras = t.replace(/[^A-Za-zÀ-ÿ]/g, "");
-    if (letras.length > 1 && t === t.toUpperCase() && t.length <= 70) { blocos.push({ k: "head", t, tempo, tags }); nivelAnt = -1; continue; }
+    if (letras.length > 1 && t === t.toUpperCase() && t.length <= 70) { poe({ k: "head", t, tempo, tags }); nivelAnt = -1; continue; }
     // parágrafo solto
-    blocos.push({ k: "it", n: 0, mk: "", t, tags });
+    poe({ k: "it", n: 0, mk: "", t, tags });
   }
   return { titulo: titulo || "", ref: ref || "", blocos: renumera(blocos) };
 }
@@ -679,6 +715,7 @@ function corpoHTML(doc) {
       porTexto(tx, b.t);
       n.appendChild(tx);
     }
+    n.dataset.l = b.l;
     frag.appendChild(n);
   }
   frag.appendChild(el("div", "endpad"));
@@ -740,6 +777,9 @@ function render() {
   window.scrollTo(0, 0);
 }
 
+/* o número já aparece na etiqueta ao lado */
+const semNumero = x => String(x || "").replace(/^\s*\d{1,3}\s*[-–.]\s*/, "");
+
 function cardSermao(s) {
   const doc = parse(s.texto), m = metricas(doc.blocos), n = numeroDoTitulo(s);
   const c = el("div", "card");
@@ -747,7 +787,7 @@ function cardSermao(s) {
   abrir.style.cssText = "border:none;box-shadow:none;padding:0;background:none;display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;min-width:0";
   const linha = el("div", "titlerow");
   if (n !== null) linha.appendChild(el("span", "num-badge", String(n).padStart(2, "0")));
-  linha.appendChild(el("h3", null, s.titulo || "(sem t\u00edtulo)"));
+  linha.appendChild(el("h3", null, semNumero(s.titulo) || s.titulo || "(sem t\u00edtulo)"));
   abrir.appendChild(linha);
   if (s.ref) abrir.appendChild(el("div", "ref", s.ref));
   const meta = el("div", "meta");
@@ -780,7 +820,7 @@ function cardPasta(nome) {
   abrir.appendChild(h);
   const meta = el("div", "meta");
   meta.appendChild(el("span", null, lista.length === 1 ? "1 esbo\u00e7o" : lista.length + " esbo\u00e7os"));
-  if (lista.length) meta.appendChild(el("span", null, "\u00faltimo: " + (lista[0].titulo || "").slice(0, 28)));
+  if (lista.length) meta.appendChild(el("span", "ult", "\u00faltimo: " + semNumero(lista[0].titulo)));
   abrir.appendChild(meta);
   abrir.onclick = () => { S.pastaAberta = nome; render(); };
   c.appendChild(abrir);
@@ -810,25 +850,34 @@ function cardPasta(nome) {
   return c;
 }
 
+const EMBLEMA = `<svg viewBox="70 26 372 400" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="15" d="M128.8 297.5A150 150 0 1 1 383.2 297.5"/><path stroke-width="7" d="M308.8 55.4A171 171 0 0 1 421.9 259.4"/></g><path stroke="#E3CDB4" stroke-width="11" stroke-linecap="round" d="M310.0 124.5L317.0 112.3M349.5 164.0L361.7 157.0M364.0 218.0L378.0 218.0M202.0 124.5L195.0 112.3M162.5 164.0L150.3 157.0M148.0 218.0L134.0 218.0"/><path fill="currentColor" d="M256 96C261 140 264 160 266 181C290 183 310 186 338 192C310 198 290 201 266 203C265 245 262 280 256 322C250 280 247 245 246 203C222 201 202 198 174 192C202 186 222 183 246 181C248 160 251 140 256 96Z"/><path fill="currentColor" d="M250 410C208 374 150 364 92 376L92 316C150 304 208 314 250 350ZM262 410C304 374 362 364 420 376L420 316C362 304 304 314 262 350Z"/></svg>`;
+const LAPIS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.500z"/><path d="M14.500 6l3.500 3.500"/></svg>`;
+
 function telaBiblioteca() {
-  const w = el("div", "wrap");
-  const head = el("div", "lib-head");
-  const t = el("div");
-  const b = el("div", "brand"); b.innerHTML = "P\u00falpito<span>.</span>";
-  t.appendChild(b);
-  t.appendChild(el("div", "eyebrow", (S.podeNuvem ? "esbo\u00e7os sincronizados" : "esbo\u00e7os neste aparelho") + "  \u00b7  vers\u00e3o " + APP_VER));
-  head.appendChild(t); head.appendChild(el("div", "spacer"));
-  const temas = el("button", "btn ghost", temaRotulo()); temas.onclick = trocaTema; head.appendChild(temas);
-  const exp = el("button", "btn ghost", "Exportar"); exp.onclick = exportar; head.appendChild(exp);
+  const tela = el("div");
+  const capa = el("header", "capa"), dentro = el("div", "in");
+  dentro.innerHTML = EMBLEMA;
+  const t = el("div"); t.appendChild(el("h1", null, "ARAUTO")); t.appendChild(el("p", null, "A Palavra no tempo oportuno"));
+  dentro.appendChild(t); dentro.appendChild(el("div", "spacer"));
+  const novo = el("button", "btn", "+ Novo esbo\u00e7o");
+  novo.onclick = () => { S.atual = null; S.serieSugerida = S.pastaAberta || ""; S.view = "edit"; render(); };
+  dentro.appendChild(novo); capa.appendChild(dentro); tela.appendChild(capa);
+  const w = el("div", "wrap"); tela.appendChild(w);
+  corpoBiblioteca(w);
+  // o que se usa pouco fica embaixo
+  const pe = el("div", "rodape");
+  const exp = el("button", "btn ghost", "Exportar"); exp.onclick = exportar; pe.appendChild(exp);
   const impLabel = el("label", "btn ghost", "Importar"); impLabel.setAttribute("for", "f-import"); impLabel.style.cursor = "pointer";
   const imp = el("input"); imp.type = "file"; imp.id = "f-import"; imp.accept = ".json,application/json"; imp.hidden = true;
   imp.addEventListener("change", e => { const f = e.target.files[0]; if (f) importar(f); e.target.value = ""; });
-  head.appendChild(impLabel); head.appendChild(imp);
-  const novo = el("button", "btn primary", "+ Novo esbo\u00e7o");
-  novo.onclick = () => { S.atual = null; S.serieSugerida = S.pastaAberta || ""; S.view = "edit"; render(); };
-  head.appendChild(novo);
-  w.appendChild(head);
+  pe.appendChild(impLabel); pe.appendChild(imp);
+  const temas = el("button", "btn ghost", temaRotulo()); temas.onclick = trocaTema; pe.appendChild(temas);
+  pe.appendChild(el("div", "eyebrow", "esbo\u00e7os neste aparelho  \u00b7  vers\u00e3o " + APP_VER));
+  w.appendChild(pe);
+  return tela;
+}
 
+function corpoBiblioteca(w) {
   // dentro de uma pasta
   if (S.pastaAberta !== null) {
     const voltar = el("button", "btn ghost", "\u2190 Todas as pastas");
@@ -1006,6 +1055,7 @@ function telaEditor() {
 function abrirPulpito(id) {
   S.atual = S.sermoes.find(x => x.id === id);
   S.t = { rodando: false, t0: 0, acum: 0, alertas: {}, log: [], secAtual: -1 };
+  S.editando = false; S.hist = []; S.caixa = null;
   S.view = "pulpito"; render();
 }
 
@@ -1062,9 +1112,16 @@ function telaPulpito() {
   mais.onclick = () => mudaFonte(2);
   const fim = el("button", "cbtn", "⏱"); fim.setAttribute("aria-label", "Ver os tempos por movimento");
   fim.onclick = abreResumo;
-  bar.appendChild(sair); bar.appendChild(el("div", "spacer")); bar.appendChild(menos); bar.appendChild(mais);
+  const lapis = el("button", "cbtn txt"); lapis.innerHTML = LAPIS + "<span>Editar</span>"; lapis.setAttribute("aria-label", "Editar o esboço aqui mesmo");
+  lapis.onclick = () => modoEdicao(true);
+  bar.appendChild(sair); bar.appendChild(lapis); bar.appendChild(el("div", "spacer")); bar.appendChild(menos); bar.appendChild(mais);
   bar.appendChild(zera); bar.appendChild(go); bar.appendChild(fim);
   root.appendChild(bar);
+  bar.id = "barra"; root.appendChild(barraEdicao());
+  art.addEventListener("click", e => {
+    if (!S.editando || e.target.closest(".ed")) return;
+    const n = e.target.closest("[data-l]"); if (n) editarLinha(+n.dataset.l);
+  });
 
   setTimeout(() => { montaTrilha(secs); pintaTempo(); pintaHora(); }, 0);
   if (S.relogio) clearInterval(S.relogio);
@@ -1076,6 +1133,167 @@ function pintaHora() {
   const h = $("#hora"); if (!h) return;
   const d = new Date();
   h.textContent = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+
+/* ========== edição dentro da pregação ==========
+   O lápis liga o modo de edição: um toque na frase abre a caixa ali mesmo, e ao
+   salvar só o esboço é redesenhado. Cronômetro e rolagem ficam onde estavam.
+   A edição mexe na linha do texto original; o resto do esboço não é reescrito. */
+const TIPOS = [["n0", "1. Frase"], ["n1", "a. Subitem"], ["n2", "i. Detalhe"], ["verso", "Versículo"], ["livre", "Título / livre"]];
+const PREFIXO = { n0: "1. ", n1: "a. ", n2: "ii. ", verso: "> ", livre: "" };
+const MARCAS_ED = [["Aplicação", "(APLICAÇÃO)", /^[[(]\s*APLICA[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i], ["Ilustração", "(ILUSTRAÇÃO)", /^[[(]\s*ILUSTRA[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i],
+  ["Refrão", "[REFRÃO]", /^[[(]\s*REFR[ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i], ["Transição", "[TRANSIÇÃO]", /^[[(]\s*TRANSI[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i], ["Slide", "[SLIDE]", /^[[(]\s*SLIDE[^\])]*[\])]\s*[:–-]?\s*/i]];
+
+function barraEdicao() {
+  const b = el("div", "bottombar"); b.id = "barra-ed"; b.hidden = true;
+  const desf = el("button", "cbtn txt", "Desfazer"); desf.id = "desfaz"; desf.disabled = true; desf.onclick = desfazer;
+  const tudo = el("button", "cbtn txt", "Texto todo"); tudo.onclick = editarTudo;
+  const ok = el("button", "cbtn go txt", "Concluir"); ok.style.width = "auto"; ok.onclick = () => modoEdicao(false);
+  b.appendChild(desf); b.appendChild(tudo); b.appendChild(el("div", "aviso-ed", "Toque na frase para mudar")); b.appendChild(ok);
+  return b;
+}
+function modoEdicao(liga) {
+  if (!liga && S.caixa) S.caixa.guarda();
+  const art = $("#sermao"), y0 = ancora();
+  S.editando = liga; art.classList.toggle("editando", liga);
+  $("#barra").hidden = liga; $("#barra-ed").hidden = !liga;
+  voltaAncora(y0); remedirSecoes();
+}
+/* guarda qual bloco está na altura dos olhos, para a tela não pular */
+function ancora(l) {
+  const ns = [...document.querySelectorAll("#sermao [data-l]")];
+  const n = (l != null && ns.find(x => +x.dataset.l === l)) || ns.find(x => x.getBoundingClientRect().bottom > 150) || ns[0];
+  return n ? { l: +n.dataset.l, y: n.getBoundingClientRect().top } : null;
+}
+function voltaAncora(a) {
+  if (!a) return;
+  const ns = [...document.querySelectorAll("#sermao [data-l]")];
+  const n = ns.find(x => +x.dataset.l >= a.l) || ns[ns.length - 1];
+  if (n) window.scrollBy(0, n.getBoundingClientRect().top - a.y);
+}
+/* separa a linha original em prefixo (número, letra ou ">") e texto */
+function abreLinha(cru, b) {
+  const tr = cru.replace(/\t/g, "  ").trim();
+  if (b.k === "verso") { const m = tr.match(/^>\s?/); return { tipo: "verso", pref: m ? "> " : "", txt: m ? tr.slice(m[0].length) : tr }; }
+  if (b.k === "it" && b.mk) {
+    const m = tr.match(/^((?:[[(][^\])]*[\])]\s*[:–-]?\s*)*)((?:\d{1,2}|[a-z]{1,4})\s*[.)]\s+)(.*)$/i);
+    if (m) return { tipo: "n" + b.n, pref: m[2].replace(/\s+$/, " "), txt: m[1] + m[3] };
+  }
+  const m = tr.match(/^>\s?/);
+  return { tipo: "livre", pref: m ? "> " : "", txt: m ? tr.slice(m[0].length) : tr };
+}
+/* troca o texto do esboço, grava e redesenha sem sair do lugar */
+async function trocaTexto(texto, linha, semHist) {
+  const s = S.atual, a = ancora(linha);
+  if (texto !== s.texto) {
+    if (!semHist) { S.hist.push(s.texto); if (S.hist.length > 60) S.hist.shift(); }
+    const de = parse(s.texto), para = parse(texto);
+    if (de.titulo && para.titulo && de.titulo !== para.titulo) s.titulo = (s.titulo || "").includes(de.titulo) ? s.titulo.replace(de.titulo, () => para.titulo) : s.titulo;
+    if (de.ref && para.ref && s.ref === de.ref) s.ref = para.ref;
+    s.texto = texto;
+    if (!await salvar(s)) toast("Atenção: o iPad não conseguiu gravar. Exporte seus esboços.");
+  }
+  redesenha(a);
+}
+function redesenha(a) {
+  const art = $("#sermao"); if (!art) return;
+  const nomes = S.secs.map(x => x.nome);
+  const { frag, secs } = corpoHTML(parse(S.atual.texto));
+  S.caixa = null; art.textContent = ""; art.appendChild(frag);
+  montaTrilha(secs);
+  // os tempos já medidos acompanham o movimento, mesmo se um título mudou
+  const novo = i => { const k = S.secs.findIndex(x => x.nome === nomes[i]); return k >= 0 ? k : Math.max(0, Math.min(i, S.secs.length - 1)); };
+  if (nomes.join("|") !== S.secs.map(x => x.nome).join("|")) { S.t.log.forEach(x => { x.i = novo(x.i); }); if (S.t.secAtual >= 0) S.t.secAtual = novo(S.t.secAtual); }
+  voltaAncora(a); pintaTempo();
+  const d = $("#desfaz"); if (d) d.disabled = !S.hist.length;
+}
+async function desfazer() {
+  if (S.caixa) { S.caixa.cancela(); return; }
+  if (S.hist.length) { await trocaTexto(S.hist.pop(), null, true); toast("Desfeito."); }
+}
+
+async function editarLinha(l, nova) {
+  if (S.caixa) { const d = await S.caixa.guarda(); if (l > S.ultimaLinha) l += d; }
+  const linhas = S.atual.texto.replace(/\r/g, "").split("\n");
+  const b = parse(S.atual.texto).blocos.find(x => x.l === l); if (!b) return;
+  const no = $('#sermao [data-l="' + l + '"]'); if (!no) return;
+  const o = abreLinha(linhas[l], b);
+  let tipo = o.tipo;
+  if (nova && tipo === "livre" && b.k !== "it") tipo = "n0";
+
+  const cx = el("div", "ed"), ta = el("textarea");
+  ta.value = nova ? "" : o.txt; ta.rows = 1; ta.setAttribute("aria-label", "Texto da linha"); ta.placeholder = "Escreva aqui";
+  const cresce = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 3 + "px"; };
+
+  const topo = el("div", "row"), bts = [];
+  TIPOS.forEach(([k, r]) => {
+    const x = el("button", "btn tp", r); x.setAttribute("aria-pressed", String(k === tipo));
+    x.onclick = () => { tipo = k; bts.forEach(([kk, y]) => y.setAttribute("aria-pressed", String(kk === tipo))); ta.focus(); };
+    bts.push([k, x]); topo.appendChild(x);
+  });
+  const mc = el("div", "row"); mc.style.marginTop = "7px";
+  MARCAS_ED.forEach(([r, tag, re]) => {
+    const x = el("button", "btn tp", r);
+    x.onclick = () => {                                 // toca de novo para tirar
+      let t = ta.value, frente = "", achou = false;
+      for (let m; (m = t.match(/^[[(][^\])]*[\])]\s*[:–-]?\s*/));) { if (re.test(m[0])) achou = true; else frente += m[0]; t = t.slice(m[0].length); }
+      ta.value = achou ? frente + t : r === "Slide" ? tag + " " + frente + t : frente + tag + " " + t;
+      cresce(); ta.focus();
+    };
+    mc.appendChild(x);
+  });
+  const vs = el("button", "btn tp", "Versículo na frase");
+  vs.onclick = () => { const i = ta.selectionStart; ta.setRangeText("[VERSÍCULO] ", i, i, "end"); cresce(); ta.focus(); };
+  mc.appendChild(vs);
+
+  const pe = el("div", "row");
+  const ok = el("button", "btn primary", "Salvar"), abaixo = el("button", "btn", "+ Linha abaixo"), no2 = el("button", "btn ghost", "Cancelar"), del = el("button", "btn danger", "Apagar linha");
+  pe.appendChild(ok); pe.appendChild(abaixo); pe.appendChild(no2); pe.appendChild(el("div", "spacer")); if (!nova) pe.appendChild(del);
+  cx.appendChild(topo); cx.appendChild(mc); cx.appendChild(ta); cx.appendChild(pe);
+  cx.appendChild(el("div", "hint", "Enter começa outra linha do mesmo tipo. A numeração se acerta sozinha."));
+
+  const original = ta.value, tipo0 = tipo;
+  /* devolve quantas linhas o esboço ganhou ou perdeu */
+  const guarda = async () => {
+    S.caixa = null; S.ultimaLinha = l;
+    if (ta.value === original && tipo === tipo0) { redesenha(ancora(l)); return 0; }
+    const pref = tipo === o.tipo && !nova ? o.pref : tipo === o.tipo ? (o.pref || PREFIXO[tipo]) : PREFIXO[tipo];
+    const novas = ta.value.split("\n").map(x => x.trim()).filter(Boolean).map(x => (tipo === "verso" && MARCA_V.test(x) ? "" : pref) + x);
+    const antes = linhas.length;
+    if (nova) linhas.splice(l + 1, 0, ...novas); else linhas.splice(l, 1, ...novas);
+    S.somadas = novas.length;
+    await trocaTexto(linhas.join("\n"), l);
+    return linhas.length - antes;
+  };
+  const cancela = () => { S.caixa = null; redesenha(ancora(l)); };
+  ok.onclick = async () => { await guarda(); toast("Salvo."); };
+  no2.onclick = cancela;
+  del.onclick = async () => { S.caixa = null; linhas.splice(l, 1); await trocaTexto(linhas.join("\n"), l); toast("Linha apagada. Dá para desfazer."); };
+  abaixo.onclick = async () => { const d = await guarda(); editarLinha(nova ? l + (d || 0) : l + Math.max(0, d), true); };
+
+  if (nova) { no.after(cx); } else { cx.dataset.l = l; const y = no.getBoundingClientRect().top; no.replaceWith(cx); window.scrollBy(0, cx.getBoundingClientRect().top - y); }
+  S.caixa = { guarda, cancela };
+  $("#desfaz").disabled = false;
+  ta.addEventListener("input", cresce); cresce(); ta.focus({ preventScroll: !nova }); ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+
+/* o esboço inteiro, aberto na altura em que ele estava lendo */
+async function editarTudo() {
+  if (S.caixa) await S.caixa.guarda();
+  const a = ancora(), w = el("div", "tudo"), ta = el("textarea"), r = el("div", "row");
+  ta.value = S.atual.texto; ta.setAttribute("aria-label", "Texto do esboço");
+  const no = el("button", "btn ghost", "Cancelar"), ok = el("button", "btn primary", "Salvar e ver");
+  r.appendChild(el("div", "brand", "Texto do esboço")); r.appendChild(el("div", "spacer")); r.appendChild(no); r.appendChild(ok);
+  w.appendChild(r); w.appendChild(ta); document.body.appendChild(w);
+  no.onclick = () => {
+    if (ta.value !== S.atual.texto.replace(/\r/g, "") && !no.dataset.c) { no.dataset.c = "1"; no.textContent = "Descartar mudanças?"; setTimeout(() => { if (no.isConnected) { delete no.dataset.c; no.textContent = "Cancelar"; } }, 4000); return; }
+    w.remove();
+  };
+  ok.onclick = async () => { const t = ta.value; w.remove(); await trocaTexto(t, a ? a.l : null); toast("Salvo."); };
+  const pos = a ? ta.value.split("\n").slice(0, a.l).join("\n").length + (a.l ? 1 : 0) : 0;
+  // mede a altura do texto que vem antes, para abrir já no lugar certo
+  const todo = ta.value; ta.style.flex = "none"; ta.style.height = "0px"; ta.value = todo.slice(0, pos); const h = ta.scrollHeight;
+  ta.value = todo; ta.style.flex = ""; ta.style.height = ""; ta.focus({ preventScroll: true }); ta.setSelectionRange(pos, pos); ta.scrollTop = Math.max(0, h - 90);
 }
 
 /* ========== trilha e seções ========== */
@@ -1293,20 +1511,17 @@ CONCLUSÃO
 
 /* ========== funcionar sem internet ========== */
 if ("serviceWorker" in navigator) {
+  // a versão nova assumiu: recarrega, mas nunca com o sermão ou o editor abertos (espera voltar à biblioteca)
+  let tinha = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!tinha) { tinha = true; return; }              // primeira instalação: não há o que trocar
+    if (S.view === "lib") location.reload(); else S.versaoNova = true;
+  });
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
       .then(reg => {
         reg.update();
         setInterval(() => reg.update(), 60 * 60 * 1000);
-        reg.addEventListener("updatefound", () => {
-          const novo = reg.installing;
-          if (!novo) return;
-          novo.addEventListener("statechange", () => {
-            if (novo.state !== "installed" || !navigator.serviceWorker.controller) return;
-            // nunca recarrega com o sermão ou o editor abertos: espera voltar à biblioteca
-            if (S.view === "lib") location.reload(); else S.versaoNova = true;
-          });
-        });
       })
       .catch(() => {});
   });

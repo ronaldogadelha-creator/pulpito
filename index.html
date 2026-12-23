@@ -30,6 +30,8 @@ img{max-width:100%}
   --roxo:#5B3A96; --roxo-soft:#EDE8F8;
   --verm:#C21F1F; --verm-soft:#FBE6E4;
   --ciano:#0A6478; --ciano-soft:#DCF0F5;
+  --terra:#5E4630; --terra-soft:#EBDDCB;
+  --azul:#2A4FA3; --azul-soft:#E0E8FA;
   --ahead:#1C6B4C; --behind:#A8641B; --over:#B0241C;
   --shadow:0 1px 2px rgba(51,53,46,.07);
   --tit: "Montserrat", "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
@@ -47,6 +49,8 @@ img{max-width:100%}
   --roxo:#B49BEE; --roxo-soft:#211B33;
   --verm:#FF8A7A; --verm-soft:#331815;
   --ciano:#6CC9DE; --ciano-soft:#10272E;
+  --terra:#DDC3A2; --terra-soft:#332A20;
+  --azul:#A3BCF7; --azul-soft:#1C2542;
   --ahead:#64D3A6; --behind:#E0A95C; --over:#FF7A6B;
   --shadow:0 1px 2px rgba(0,0,0,.35);
   color-scheme:dark;
@@ -61,6 +65,8 @@ img{max-width:100%}
   --roxo:#B49BEE; --roxo-soft:#211B33;
   --verm:#FF8A7A; --verm-soft:#331815;
   --ciano:#6CC9DE; --ciano-soft:#10272E;
+  --terra:#DDC3A2; --terra-soft:#332A20;
+  --azul:#A3BCF7; --azul-soft:#1C2542;
   --ahead:#64D3A6; --behind:#E0A95C; --over:#FF7A6B;
   --shadow:0 1px 2px rgba(0,0,0,.35);
   color-scheme:dark;
@@ -175,7 +181,9 @@ h1,h2,h3{text-wrap:balance; margin:0}
 .mov h2{font-family:var(--tit); font-size:1em; font-weight:700; color:var(--prim); line-height:1.25}
 .mov .vv{font-family:var(--ui); font-size:.58em; color:var(--wine); font-weight:500}
 .big{margin:1em 0; padding:.7em .85em; border:1px solid var(--wine); border-radius:12px; background:var(--wine-soft); color:var(--wine); font-weight:600; font-size:1.02em; line-height:1.4}
-.map{margin:.8em 0; padding:.55em .8em; border-radius:10px; background:var(--surface-2); color:var(--muted); font-size:.84em; line-height:1.45}
+.map{margin:1em 0; padding:.65em .85em .7em; border-left:6px solid var(--terra); border-radius:10px; background:var(--terra-soft); color:var(--fg); line-height:1.4}
+.map .via{display:flex; gap:.55em; margin-top:.4em; font-weight:700}
+.map .via .r{flex:none; min-width:2.5em; color:var(--terra)}
 .verse{margin:.85em 0; padding:.5em .9em; border-left:3px solid var(--wine); background:var(--wine-soft); color:var(--wine); font-style:italic; font-weight:500; line-height:1.45}
 .lit{margin:.7em 0; padding:.5em .85em; border-left:3px solid var(--prim); background:var(--prim-soft); font-weight:600}
 /* citação bíblica dentro de uma frase: começa no número em sobrescrito */
@@ -209,6 +217,10 @@ h1,h2,h3{text-wrap:balance; margin:0}
 .it.m-re .mk{color:var(--roxo)}
 .it.m-tr{border-color:var(--ciano); background:var(--ciano-soft)}
 .it.m-tr .mk{color:var(--ciano)}
+.it.m-ct{border-color:var(--azul); background:var(--azul-soft)}
+.it.m-ct .tx{font-weight:400}
+.it.m-ct .mk{color:var(--azul)}
+.cit{font-style:italic; font-weight:700; color:var(--azul); background:var(--azul-soft); border-radius:4px; padding:.02em .18em; -webkit-box-decoration-break:clone; box-decoration-break:clone}
 .it.m-sl{border-color:var(--verm); background:var(--verm-soft)}
 .it.m-sl .tx{color:var(--verm); font-weight:700}
 .it.m-sl .mk{color:var(--verm)}
@@ -222,6 +234,8 @@ h1,h2,h3{text-wrap:balance; margin:0}
 .tag.sl{background:var(--verm); color:var(--verm-soft)}
 .tag.re{background:var(--roxo); color:var(--roxo-soft)}
 .tag.tr{background:var(--ciano); color:var(--ciano-soft)}
+.tag.mv{background:var(--terra); color:var(--terra-soft)}
+.tag.ct{background:var(--azul); color:var(--azul-soft)}
 .endpad{height:46vh}
 
 .bottombar{position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--surface); border-top:1px solid var(--line);
@@ -275,7 +289,7 @@ const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;",
 const mmss = ms => { const neg = ms < 0; ms = Math.abs(ms); const t = Math.floor(ms / 1000); const m = Math.floor(t / 60), s = t % 60; return (neg ? "-" : "") + m + ":" + String(s).padStart(2, "0"); };
 const uid = () => "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const LS = "pulpito.v2";
-const APP_VER = "14";
+const APP_VER = "15";
 
 function lsGet() { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) { return {}; } }
 function lsSet(o) { try { localStorage.setItem(LS, JSON.stringify(o)); return true; } catch (e) { return false; } }
@@ -338,9 +352,13 @@ async function importar(file) {
 /* ========== leitor do esboço ==========
    Entende o formato dos esboços: cabeçalhos em caixa alta, movimentos em
    romanos, [BIG IDEIA], versículos, itens 1./a./i., blocos ▸, literais ▸▸,
-   (APLICAÇÃO), (ILUSTRAÇÃO), [SLIDE NN], [REFRÃO], [TRANSIÇÃO] e [VERSÍCULO]. */
+   (APLICAÇÃO), (ILUSTRAÇÃO), [SLIDE NN], [REFRÃO], [TRANSIÇÃO], [MOVIMENTOS], [CITAÇÃO] e [VERSÍCULO]. */
 const ROMANO = /^(X{0,2})(IX|IV|V?I{0,3})$/;
 /* tira as etiquetas do começo do trecho e devolve o texto limpo */
+/* o anúncio dos movimentos, mesmo sem a marca: "Caminharemos em três movimentos. Veremos: I – …" */
+const ANUNCIO = /^(?:(?:caminharemos|percorreremos|seguiremos)\b.{0,30}|(?:ent[ãa]o,?\s+)?s[ãa]o\s+.{0,12})?\b(?:dois|tr[êe]s|quatro|cinco|[2-5])\s+movimentos\b[^:.]{0,30}:\s*\S/i;
+const ehAnuncio = (t, tags) => tags.some(x => x[0] === "mv") || ANUNCIO.test(t) || (/^(caminharemos|veremos|percorreremos)\b/i.test(t) && /\bI\s*[–—-]/.test(t));
+const tagMov = tags => tags.some(x => x[0] === "mv") ? tags : tags.concat([["mv", "MOVIMENTOS"]]);
 function puxaTags(t, tags) {
   for (let passo = 0; passo < 4; passo++) {
     const antes = t;
@@ -349,6 +367,8 @@ function puxaTags(t, tags) {
     t = t.replace(/^[[(]\s*ILUSTRA[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i, () => { tags.push(["il", "ILUSTRAÇÃO"]); return ""; });
     t = t.replace(/^[[(]\s*REFR[ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i, () => { tags.push(["re", "REFRÃO"]); return ""; });
     t = t.replace(/^[[(]\s*TRANSI[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i, () => { tags.push(["tr", "TRANSIÇÃO"]); return ""; });
+    t = t.replace(/^[[(]\s*MOVIMENTOS?\s*[\])]\s*[:–-]?\s*/i, () => { tags.push(["mv", "MOVIMENTOS"]); return ""; });
+    t = t.replace(/^[[(]\s*CITA[ÇC][ÃA]O\s*[:–—-]?\s*([^\])]*)[\])]\s*[:–-]?\s*/i, (m, x) => { tags.push(["ct", x.trim() ? "CITAÇÃO · " + x.trim() : "CITAÇÃO"]); return ""; });
     if (t === antes) break;
   }
   return t;
@@ -370,7 +390,7 @@ function parse(bruto) {
     if (italico) t = t.replace(/^>\s?/, "");
     const tags = espera; espera = [];
     t = puxaTags(t, tags);
-    if (!t) { espera = tags.filter(x => x[0] === "re" || x[0] === "tr"); continue; } // etiqueta sozinha vale para a linha seguinte
+    if (!t) { espera = tags.filter(x => x[0] === "re" || x[0] === "tr" || x[0] === "mv" || x[0] === "ct"); continue; } // etiqueta sozinha vale para a linha seguinte
     // "INTRODUÇÃO · 5 min (relógio: até 5')": o tempo sai do título e vira legenda
     let tempo = "";
     const mt = t.match(/^(.*?)\s*·\s*(\d{1,3}\s*min\b.*)$/i);
@@ -386,6 +406,8 @@ function parse(bruto) {
       continue;
     }
 
+    // anúncio dos movimentos
+    if (ehAnuncio(t, tags)) { poe({ k: "map", t, tags: tagMov(tags) }); continue; }
     // literal (fala exata)
     if (/^▸▸/.test(t)) { poe({ k: "lit", t: t.replace(/^▸▸\s*/, ""), tags }); continue; }
     // versículo: linha com a marca [VERSÍCULO] ou em itálico no arquivo
@@ -395,8 +417,6 @@ function parse(bruto) {
     if (/▸\s*$/.test(t)) { poe({ k: "bloco", t: t.replace(/\s*▸\s*$/, "") }); continue; }
     // big ideia
     if (/^\[?\s*BIG\s*IDEI?A\s*\]?\s*:?/i.test(t)) { poe({ k: "big", t: t.replace(/^\[?\s*BIG\s*IDEI?A\s*\]?\s*:?\s*/i, ""), tags }); continue; }
-    // anúncio dos movimentos
-    if (/^(caminharemos|veremos|percorreremos)\b/i.test(t) && /\bI\s*[–-]/.test(t)) { poe({ k: "map", t, tags }); continue; }
     // movimento romano
     const mov = t.match(/^([IVX]{1,4})\s*[–—-]\s*(.+)$/);
     if (mov && ROMANO.test(mov[1]) && mov[1].length) {
@@ -416,6 +436,7 @@ function parse(bruto) {
     }
     if (nivel !== null) {
       t = puxaTags(t, tags);
+      if (ehAnuncio(t, tags)) { poe({ k: "map", t, tags: tagMov(tags), mk }); continue; }   // veio numerado: a contagem segue
       poe({ k: "it", n: nivel, mk, t, tags }); nivelAnt = nivel; continue;
     }
     // versículo: começa com número de versículo (comum ou sobrescrito)
@@ -427,6 +448,39 @@ function parse(bruto) {
     poe({ k: "it", n: 0, mk: "", t, tags });
   }
   return { titulo: titulo || "", ref: ref || "", blocos: renumera(blocos) };
+}
+
+/* ========== citação de autor ==========
+   Reconhece sozinha a fala entre aspas quando a frase traz quem falou (nome completo,
+   autor conhecido ou "um teólogo") e um verbo de fala. Personagem bíblico não conta. */
+const BIBLICOS = new Set(("Jesus Cristo Deus Senhor SENHOR Messias Espírito Santo Santa Pai Filho Rei Reino Trono Palavra Bíblia Escritura Escrituras Evangelho Evangelhos Testamento Antigo Novo Velho Lei Ideia Big Monte Sermão Cidade Templo Igreja Israel Jerusalém Satanás Diabo Serpente Anjo Gabriel Miguel " +
+  "Adão Eva Caim Abel Sete Noé Sem Cam Jafé Abrão Abraão Sarai Sara Agar Ismael Isaque Rebeca Jacó Esaú Raquel Lia Labão Ló Judá José Faraó Moisés Arão Miriã Josué Calebe Raabe Gideão Sansão Débora Rute Noemi Boaz Ana Eli Samuel Saul Davi Jônatas Golias Natã Bate-Seba Absalão Salomão Elias Eliseu Acabe Jezabel Naamã Ezequias Josias Esdras Neemias Ester Mardoqueu Jó " +
+  "Isaías Jeremias Ezequiel Daniel Oseias Joel Amós Obadias Jonas Miqueias Naum Habacuque Sofonias Ageu Zacarias Malaquias Nabucodonosor João Batista Simão Pedro André Tiago Filipe Bartolomeu Natanael Mateus Levi Tomé Tadeu Judas Iscariotes Marcos Lucas Paulo Saulo Barnabé Silas Timóteo Tito Estêvão Maria Marta Madalena Lázaro Isabel Simeão Nicodemos Zaqueu Herodes Pilatos Pôncio Caifás Anás Augusto César Teófilo " +
+  "Fariseu Fariseus Gênesis Êxodo Salmos Salmo Romanos Coríntios Hebreus Apocalipse Atos").split(" "));
+const COMUNS = /^(?:Não|Sim|Ele|Ela|Eles|Elas|Mas|Então|Quando|Depois|Antes|Hoje|Ontem|Quem|Porque|Isso|Isto|Esse|Essa|Este|Esta|Aqui|Agora|Como|Se|E|O|A|Os|As|Em|No|Na|Por|Para|Um|Uma|Certa|Certo|Segundo|Conforme|Já|Foi|Era|Assim|Também|Até|Você)$/;
+const FALA = "(?:diss(?:e|eram)|dizia|diz|dizendo|escrev(?:eu|e|ia)|resum(?:iu|e)|afirm(?:ou|a|ava)|coment(?:ou|a)|observ(?:ou|a)|lembr(?:ou|a|ava)|explic(?:ou|a)|declar(?:ou|a)|preg(?:ou|ava)|ensin(?:ou|a|ava)|respond(?:eu|e)|pergunt(?:ou|a)|cham(?:ou|a|ava)|orou|confessou|registrou|definiu|define|conclu(?:iu|i)|frase|palavras|segundo|conforme)";
+const RE_FALA = new RegExp("(^|[^\\p{L}])" + FALA + "(?![\\p{L}])", "giu");
+const CONHECIDOS = "Lutero|Calvino|Spurgeon|Stott|Agostinho|Keller|Ryle|Lewis|Piper|MacArthur|Sproul|Owen|Edwards|Bonhoeffer|Packer|Tozer|Wesley|Whitefield|Bunyan|Baxter|Sibbes|Watson|Tripp|Carson|Lloyd-Jones|Crisóstomo|Bavinck|Berkhof|Kuyper|Ridderbos|Hendriksen|Harvey|Powlison|Chesterton|Pascal|Knox|Zuínglio";
+const RE_AUTOR = new RegExp("(^|[^\\p{L}])((?:\\p{Lu}\\.\\s*){1,3}\\p{Lu}[\\p{L}-]+|\\p{Lu}\\p{Ll}+(?:\\s+(?:de|da|do|dos|von|van))?\\s+(?:\\p{Lu}\\.\\s*)?\\p{Lu}[\\p{L}-]+|(?:" + CONHECIDOS + ")|(?:[Uu]m|[Cc]erto|[Oo]utro|[Oo]|[Aa]|[Uu]ma)\\s+(?:\\p{Ll}+\\s+)?(?:pregador|teólogo|puritano|puritana|escritor|escritora|comentarista|missionário|missionária|filósofo|reformador|catecismo|confissão))(?![\\p{L}])", "gu");
+/* "John Stott resumiu assim: " antes das aspas, ou "(John Stott)" / "— John Stott" depois */
+function temAutor(antes, depois) {
+  const limpa = t => t.split(/(\s+)/).map((w, i, v) => {   // "João" some, mas "João Calvino" fica
+    const so = w.replace(/[^\p{L}-]/gu, ""), prox = (v[i + 2] || "").replace(/[^\p{L}-]/gu, "");
+    if (COMUNS.test(so)) return w.toLowerCase();
+    return BIBLICOS.has(so) && !(/^\p{Lu}\p{Ll}/u.test(prox) && !BIBLICOS.has(prox) && !COMUNS.test(prox) && !/[.,;:!?]$/.test(w)) ? w.toLowerCase() : w;
+  }).join("");
+  const ultimo = (re, t) => { let m, f = -1; re.lastIndex = 0; while ((m = re.exec(t))) f = m.index + m[0].length; return f; };
+  let frase = antes; const cortes = antes.match(/^[^]*\p{Ll}{2}[.!?]["”]?\s+(?=[^]*$)/u);
+  if (cortes) frase = antes.slice(cortes[0].length);
+  frase = limpa(frase);
+  const a = ultimo(RE_AUTOR, frase), v = ultimo(RE_FALA, frase);
+  if (a >= 0 && v >= 0) {
+    const resto = frase.slice(Math.max(a, v));
+    if (/^[^:]{0,60}:\s*$/.test(resto) || /^[\s,]*(?:que|assim|isso de|isto de|de)?[\s,]*$/i.test(resto)) return true;
+  }
+  const d = depois.match(/^[\s.,;]*(?:\(([^)]{4,60})\)|[—–]\s*([^.;:]{4,45}))/);
+  if (d) { const x = limpa(d[1] || d[2]); RE_AUTOR.lastIndex = 0; const m = RE_AUTOR.exec(x); return !!m && m.index <= 4; }
+  return false;
 }
 
 /* ========== versículos dentro da frase ==========
@@ -472,18 +526,29 @@ function noTextoDoDia(cit, dia) {
   }
   return false;
 }
-function achaVersiculos(t, dia) {
+function achaVersiculos(t, dia, marcada) {
   const faixas = [];                                   // {i, f, k}  k "" = marca que some do texto
   const livre = (i, f) => !faixas.some(x => i < x.f && f > x.i);
   const comRef = f => { const m = t.slice(f).match(RE_REF_DEPOIS); return m ? f + m[0].length : f; };
   const abre = i => /[“"«]/.test(t[i] || "");
   const fecha = i => { const m = t.slice(i + 1).search(/[”"»]/); return m < 0 ? -1 : i + 1 + m + 1; };
 
+  const comAutor = f => { const d = t.slice(f).match(/^\s*(?:\(\s*\p{Lu}[^)]{2,60}\)|[—–]\s*\p{Lu}[^.;:]{2,45}$)/u); return d ? f + d[0].length : f; };
+
   // referências
   const refs = []; let m;
   RE_REF.lastIndex = 0;
   while ((m = RE_REF.exec(t))) refs.push({ i: m.index + m[1].length, f: m.index + m[0].length });
 
+  // 0. [CITAÇÃO] no meio da frase: as aspas seguintes, com o autor que vier logo depois
+  const mc = /[[(]\s*CITA[ÇC][ÃA]O\s*[\])]\s*[:–-]?\s*/g;
+  while ((m = mc.exec(t))) {
+    const ini = m.index + m[0].length, q = t.slice(ini).search(/[“"«]/);
+    let i = ini, f = t.length;
+    if (q >= 0 && fecha(ini + q) > 0) { i = ini + q; f = comAutor(fecha(i)); }
+    faixas.push({ i: m.index, f: ini, k: null });
+    if (f > i && livre(i, f)) faixas.push({ i, f, k: "cit" });
+  }
   // 1. [VERSÍCULO] no meio da frase
   const marca = /[[(]\s*VERS[ÍI]CULOS?\s*[\])]\s*[:–-]?\s*/g;
   while ((m = marca.exec(t))) {
@@ -520,6 +585,15 @@ function achaVersiculos(t, dia) {
     if (sim && livre(p, f)) faixas.push({ i: p, f, k: "vrs" });
     p = z - 1;
   }
+  // 5. fala de autor
+  for (let p = 0; p < t.length; p++) {
+    if (!abre(p) || (t[p] === '"' && p > 0 && !/[\s([—–:.,*]/.test(t[p - 1]))) continue;
+    const z = fecha(p); if (z < 0) break;
+    if (palavras(t.slice(p + 1, z - 1)).length >= 3 && livre(p, z) && (marcada || temAutor(t.slice(0, p), t.slice(z)))) {
+      const f = comAutor(z); faixas.push({ i: p, f: livre(p, f) ? f : z, k: "cit" });
+    }
+    p = z - 1;
+  }
   // só a referência
   refs.forEach(r => { if (livre(r.i, r.f)) faixas.push({ i: r.i, f: r.f, k: "rfb" }); });
 
@@ -538,7 +612,7 @@ function achaVersiculos(t, dia) {
 function renumera(blocos) {
   let c0 = 0, c1 = 0, c2 = 0;
   for (const b of blocos) {
-    if (b.k !== "it") { if (b.k === "head" || b.k === "mov" || b.k === "big" || b.k === "map") { c0 = 0; c1 = 0; c2 = 0; } continue; }
+    if (b.k !== "it") { if (b.k === "head" || b.k === "mov" || b.k === "big" || (b.k === "map" && !b.mk)) { c0 = 0; c1 = 0; c2 = 0; } continue; }
     if (!b.mk) continue;
     if (b.n === 0) { c0++; c1 = 0; c2 = 0; b.mk = c0 + "."; }
     else if (b.n === 1) { c1++; c2 = 0; b.mk = marcador(1, c1); }
@@ -666,14 +740,14 @@ function corpoHTML(doc) {
     return lb;
   };
   const textoDia = palavras(doc.blocos.map(b => b.k === "verso" ? b.t : (i => i < 0 ? "" : b.t.slice(i))(String(b.t || "").search(SOBRE))).join(" "));
-  const porTexto = (destino, t) => {
-    for (const [k, x] of achaVersiculos(String(t || ""), textoDia)) {
+  const porTexto = (destino, t, pedacos) => {
+    for (const [k, x] of pedacos || achaVersiculos(String(t || ""), textoDia)) {
       destino.appendChild(k ? el("span", k, x) : document.createTextNode(x));
     }
   };
   const corDoBloco = tags => {
     const c = (tags || []).map(x => x[0]);
-    return c.includes("sl") ? "sl" : c.includes("re") ? "re" : c.includes("tr") ? "tr" : c.includes("ap") ? "ap" : c.includes("il") ? "il" : "";
+    return c.includes("sl") ? "sl" : c.includes("re") ? "re" : c.includes("tr") ? "tr" : c.includes("ap") ? "ap" : c.includes("il") ? "il" : c.includes("ct") ? "ct" : "";
   };
 
   for (const b of doc.blocos) {
@@ -698,7 +772,15 @@ function corpoHTML(doc) {
     } else if (b.k === "big" || b.k === "map") {
       n = el("div", b.k === "big" ? "big" : "map");
       const lb = etiquetas(b.tags); if (lb) n.appendChild(lb);
-      porTexto(n, b.t);
+      // cada movimento anunciado numa linha própria, para achar de relance
+      const vias = b.k === "map" ? b.t.split(/\s+(?=(?:I{1,3}|IV|VI{0,3})\s*[–—-]\s)/) : [];
+      if (vias.length > 2 || (vias.length === 2 && /^I/.test(vias[0]))) {
+        vias.forEach(v => {
+          const m = v.match(/^(I{1,3}|IV|VI{0,3})\s*[–—-]\s+(.*)$/);
+          if (!m) { const c = el("div"); porTexto(c, v); n.appendChild(c); return; }
+          const l = el("div", "via"), x = el("span"); l.appendChild(el("span", "r", m[1] + " –")); porTexto(x, m[2]); l.appendChild(x); n.appendChild(l);
+        });
+      } else porTexto(n, b.t);
     }
     else if (b.k === "verso" || b.k === "lit") {
       n = el("div", b.k === "verso" ? "verse" : "lit");
@@ -707,12 +789,15 @@ function corpoHTML(doc) {
     }
     else if (b.k === "bloco") { n = el("div", "bloco", b.t); }
     else {
-      const cor = corDoBloco(b.tags) || (b.n === 0 && b.mk ? "pr" : "");
+      // a fala de autor reconhecida ganha a etiqueta, mesmo sem a marca
+      const temCt = (b.tags || []).some(x => x[0] === "ct"), pedacos = achaVersiculos(String(b.t || ""), textoDia, temCt);
+      const tgs = !temCt && pedacos.some(x => x[0] === "cit") ? (b.tags || []).concat([["ct", "CITAÇÃO"]]) : b.tags;
+      const cor = corDoBloco(tgs) || (b.n === 0 && b.mk ? "pr" : "");
       n = el("div", "it l" + b.n + (cor ? " mark m-" + cor : ""));
       n.appendChild(el("span", "mk", b.mk || ""));
       const tx = el("span", "tx");
-      const lb = etiquetas(b.tags); if (lb) tx.appendChild(lb);
-      porTexto(tx, b.t);
+      const lb = etiquetas(tgs); if (lb) tx.appendChild(lb);
+      porTexto(tx, b.t, pedacos);
       n.appendChild(tx);
     }
     n.dataset.l = b.l;
@@ -959,7 +1044,7 @@ function telaEditor() {
     </div>
     <div class="field"><label for="f-texto">Esboço</label>
       <textarea id="f-texto" placeholder="Cole aqui o esboço inteiro, da primeira linha do título até a última da conclusão."></textarea>
-      <div class="hint">A primeira linha com <b>|</b> vira título e referência. Movimentos em romanos (I – …), itens 1. / a. / i., versículos, (APLICAÇÃO), (ILUSTRAÇÃO), [SLIDE NN], [REFRÃO] e [TRANSIÇÃO] são reconhecidos sozinhos. Para garantir um versículo no meio da frase, ponha <b>[VERSÍCULO]</b> antes das aspas.</div>
+      <div class="hint">A primeira linha com <b>|</b> vira título e referência. Movimentos em romanos (I – …), itens 1. / a. / i., versículos, (APLICAÇÃO), (ILUSTRAÇÃO), [SLIDE NN], [REFRÃO], [TRANSIÇÃO], [CITAÇÃO] e [MOVIMENTOS] são reconhecidos sozinhos. Para garantir um versículo no meio da frase, ponha <b>[VERSÍCULO]</b> antes das aspas.</div>
     </div>
     <div class="row">
       <div class="field" style="flex:2 1 220px"><label for="f-titulo">Título</label><input id="f-titulo" placeholder="O REI QUE…"></div>
@@ -1142,7 +1227,7 @@ function pintaHora() {
 const TIPOS = [["n0", "1. Frase"], ["n1", "a. Subitem"], ["n2", "i. Detalhe"], ["verso", "Versículo"], ["livre", "Título / livre"]];
 const PREFIXO = { n0: "1. ", n1: "a. ", n2: "ii. ", verso: "> ", livre: "" };
 const MARCAS_ED = [["Aplicação", "(APLICAÇÃO)", /^[[(]\s*APLICA[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i], ["Ilustração", "(ILUSTRAÇÃO)", /^[[(]\s*ILUSTRA[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i],
-  ["Refrão", "[REFRÃO]", /^[[(]\s*REFR[ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i], ["Transição", "[TRANSIÇÃO]", /^[[(]\s*TRANSI[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i], ["Slide", "[SLIDE]", /^[[(]\s*SLIDE[^\])]*[\])]\s*[:–-]?\s*/i]];
+  ["Refrão", "[REFRÃO]", /^[[(]\s*REFR[ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i], ["Transição", "[TRANSIÇÃO]", /^[[(]\s*TRANSI[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i], ["Citação", "[CITAÇÃO]", /^[[(]\s*CITA[ÇC][ÃA]O[^\])]*[\])]\s*[:–-]?\s*/i], ["Movimentos", "[MOVIMENTOS]", /^[[(]\s*MOVIMENTOS?\s*[\])]\s*[:–-]?\s*/i], ["Slide", "[SLIDE]", /^[[(]\s*SLIDE[^\])]*[\])]\s*[:–-]?\s*/i]];
 
 function barraEdicao() {
   const b = el("div", "bottombar"); b.id = "barra-ed"; b.hidden = true;
